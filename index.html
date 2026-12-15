@@ -1,362 +1,652 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0b1120">
-<title>GELY X EX2 • Painel de Controle</title>
-<style>
-  :root {
-    --bg: #0b1120;
-    --surface: #131c31;
-    --surface-2: #1c2842;
-    --surface-3: #253454;
-    --border: #2e4066;
-    --text: #f8fafc;
-    --muted: #94a3b8;
-    --primary: #38bdf8;
-    --primary-bg: rgba(56, 189, 248, 0.15);
-    --yellow: #facc15;
-    --yellow-bg: rgba(250, 204, 21, 0.15);
-    --green: #22c55e;
-    --green-bg: rgba(34, 197, 94, 0.15);
-    --red: #ef4444;
-    --red-bg: rgba(239, 68, 68, 0.15);
-    --purple: #a855f7;
-    --purple-bg: rgba(168, 85, 247, 0.15);
-    --radius: 14px;
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body {
-    margin: 0;
-    padding: 0 0 88px 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-  }
-  header {
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    background: rgba(11, 17, 32, 0.95);
-    backdrop-filter: blur(10px);
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .brand { font-size: 1.15rem; font-weight: 900; letter-spacing: -0.4px; display: flex; align-items: center; gap: 8px; }
-  .brand span { color: var(--primary); }
-  .sub-brand { font-size: 0.7rem; color: var(--muted); display: block; font-weight: 600; }
-  .help-pill {
-    background: var(--yellow-bg);
-    color: var(--yellow);
-    border: 1px solid rgba(250, 204, 21, 0.4);
-    border-radius: 20px;
-    padding: 5px 10px;
-    font-size: 0.72rem;
-    font-weight: 800;
-    cursor: pointer;
+/**
+ * storage.js — Camada de Persistência Local (IndexedDB + Fallback automático para localStorage)
+ * Sistema: GEELY EX2 MAX — GESTÃO INTELIGENTE
+ * Script clássico compatível com file://, GitHub Pages e Node.js (para testes automatizados).
+ */
+(function (global) {
+  'use strict';
+
+  const DB_NAME = 'GeelyEX2MaxGestaoDB';
+  const DB_VERSION = 1;
+  const LS_PREFIX = 'geely_ex2_max_v1_';
+  const STORE_NAMES = [
+    'settings',
+    'platforms',
+    'localities',
+    'rides',
+    'dailyLogs',
+    'trips',
+    'chargingLogs',
+    'maintenanceLogs',
+    'installments'
+  ];
+
+  // Valores reais iniciais extraídos da planilha Painel_Geely_EX2_Max_MELHORADO.xlsx (editáveis em Configurações)
+  const DEFAULT_SETTINGS = {
+    id: 'main',
+    vehicleName: 'Geely EX2 Max',
+    // Financiamento (Dashboard C7:C10)
+    parcelaMensal: 2500.00,
+    taxaJurosMensal: 0.99,
+    prazoTotalMeses: 78,
+    dataPrimeiraParcela: '2025-10-16',
+    valorFinanciadoOverride: null,
+    // Custos Fixos Mensais (Dashboard C12:C15 — soma = R$ 750,00)
+    seguroAppMensal: 450.00,
+    reservaManutPneusMensal: 300.00,
+    recargasExternasMensal: 0.00,
+    recargaBaseSolarMensal: 0.00,
+    // Parâmetros Técnicos e Tarifas do Veículo Elétrico (Geely EX2 Max)
+    kmInicial: 0,
+    kmAtual: 0,
+    consumoMedioKwh100km: 13.5,
+    capacidadeBateriaKwh: 40.8,
+    custoKwhSolar: 0.00,
+    custoKwhRede: 0.85,
+    custoKwhExterno: 1.90,
+    // Metas e Planejamento (Seção 2.7)
+    metaDiariaLucro: 220.00,
+    metaSemanalLucro: 1320.00,
+    metaMensalLucro: 5500.00,
+    metaMensalBruto: 7500.00,
+    reservaAdicionalManutencao: 0.00,
+    reservaAdicionalPneus: 0.00,
+    reservaAdicionalSeguro: 0.00,
+    reservaAdicionalFinanciamento: 0.00,
+    amortizacaoDesejadaMes: 0.00,
+    diasTrabalhadosMes: 26,
+    margemEstimadaPct: null,
+    // Preferências de Interface e Auditoria de Backup/Excel
+    theme: 'dark',
+    defaultChartType: 'bar',
+    lastBackupAt: null,
+    lastExcelExportAt: null
+  };
+
+  // Plataformas iniciais (Seção 2.2: Uber, 99, inDrive e 4ª plataforma com nome editável nas Configurações)
+  const DEFAULT_PLATFORMS = [
+    { id: 'plat_uber', name: 'Uber', defaultFeePct: 25, color: '#10b981', active: true, builtIn: true, editableName: false },
+    { id: 'plat_99', name: '99', defaultFeePct: 20, color: '#f59e0b', active: true, builtIn: true, editableName: false },
+    { id: 'plat_indrive', name: 'inDrive', defaultFeePct: 12, color: '#22c55e', active: true, builtIn: true, editableName: false },
+    { id: 'plat_custom_4', name: '4ª Plataforma', defaultFeePct: 15, color: '#38bdf8', active: true, builtIn: true, editableName: true }
+  ];
+
+  // Localidades e metas iniciais da planilha (Dashboard B18:C21)
+  const DEFAULT_LOCALITIES = [
+    { id: 'loc_remanso', name: 'Remanso', dailyGoal: 220.00, isDayOff: false, color: '#38bdf8', builtIn: true },
+    { id: 'loc_estrada', name: 'Estrada', dailyGoal: 160.00, isDayOff: false, color: '#a855f7', builtIn: true },
+    { id: 'loc_polo', name: 'Polo', dailyGoal: 390.00, isDayOff: false, color: '#10b981', builtIn: true },
+    { id: 'loc_folga', name: 'Folga', dailyGoal: 0.00, isDayOff: true, color: '#64748b', builtIn: true }
+  ];
+
+  function buildDefaultInstallments(totalMonths) {
+    const count = Math.max(1, Math.min(240, parseInt(totalMonths, 10) || 78));
+    const rows = [];
+    for (let n = 1; n <= count; n++) {
+      rows.push({
+        number: n,
+        frontStatus: 'EM ABERTO',
+        backStatus: 'EM ABERTO',
+        paymentDate: '',
+        actualPaidAmount: null,
+        notes: ''
+      });
+    }
+    return rows;
   }
 
-  .container { max-width: 600px; margin: 0 auto; padding: 12px; }
-  .tab-view { display: none; }
-  .tab-view.active { display: block; animation: fadeIn 0.16s ease; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 14px;
-    margin-bottom: 12px;
-  }
-  .card.yellow-zone { border-color: rgba(250, 204, 21, 0.45); }
-  .card.purple-zone { border-color: rgba(168, 85, 247, 0.5); }
-
-  .sec-title {
-    font-size: 0.76rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--muted);
-    font-weight: 800;
-    margin-bottom: 10px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .tag-edit {
-    background: var(--yellow-bg);
-    color: var(--yellow);
-    padding: 2px 7px;
-    border-radius: 6px;
-    font-size: 0.65rem;
-    font-weight: 800;
-  }
-  .tag-calc {
-    background: var(--surface-3);
-    color: var(--muted);
-    padding: 2px 7px;
-    border-radius: 6px;
-    font-size: 0.65rem;
-    font-weight: 700;
+  function deepClone(obj) {
+    return JSON.parse(JSON.stringify(obj));
   }
 
-  .top-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
-  .top-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
-  .top-card.wide { grid-column: span 2; display: flex; justify-content: space-between; align-items: center; }
-  .tc-lbl { font-size: 0.7rem; color: var(--muted); font-weight: 800; }
-  .tc-val { font-size: 1.25rem; font-weight: 900; margin-top: 2px; }
-
-  .param-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 9px 0;
-    border-bottom: 1px solid rgba(46, 64, 102, 0.5);
-    gap: 8px;
-  }
-  .param-row:last-child { border-bottom: none; padding-bottom: 0; }
-  .param-name { font-size: 0.84rem; font-weight: 700; color: var(--text); }
-  .param-hint { font-size: 0.7rem; color: var(--muted); display: block; }
-  .stepper { display: flex; align-items: center; gap: 6px; }
-  .step-btn {
-    background: var(--surface-2);
-    border: 1.5px solid var(--border);
-    color: var(--text);
-    min-width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    font-size: 0.95rem;
-    font-weight: 900;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0 8px;
-  }
-  .step-btn:active { transform: scale(0.94); background: var(--surface-3); }
-  .step-btn.ylw { border-color: rgba(250, 204, 21, 0.5); color: var(--yellow); }
-  .step-val {
-    min-width: 82px;
-    text-align: center;
-    font-size: 0.92rem;
-    font-weight: 900;
-    color: var(--yellow);
-    background: var(--yellow-bg);
-    padding: 6px 8px;
-    border-radius: 8px;
-    cursor: pointer;
-  }
-  .calc-val { font-size: 0.92rem; font-weight: 800; color: var(--primary); }
-  .date-input {
-    background: var(--surface-2);
-    border: 1.5px solid rgba(250, 204, 21, 0.5);
-    color: var(--yellow);
-    font-weight: 800;
-    border-radius: 8px;
-    padding: 6px 8px;
-    font-size: 0.82rem;
+  function getKeyPath(storeName) {
+    return storeName === 'installments' ? 'number' : 'id';
   }
 
-  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-
-  .opt-btn {
-    background: var(--surface-2);
-    border: 1.5px solid var(--border);
-    color: var(--text);
-    padding: 10px 6px;
-    border-radius: 11px;
-    font-size: 0.8rem;
-    font-weight: 800;
-    text-align: center;
-    cursor: pointer;
-  }
-  .opt-btn:active { transform: scale(0.96); }
-  .opt-btn.active { background: var(--primary-bg); border-color: var(--primary); color: var(--primary); }
-  .opt-btn.active-green { background: var(--green-bg); border-color: var(--green); color: var(--green); }
-  .opt-btn small { display: block; font-size: 0.66rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
-
-  .field-box {
-    background: var(--surface-2);
-    border: 2px solid var(--border);
-    border-radius: 11px;
-    padding: 9px 10px;
-    cursor: pointer;
-  }
-  .field-box.active { border-color: var(--yellow); background: var(--yellow-bg); }
-  .f-lbl { font-size: 0.68rem; color: var(--muted); font-weight: 800; text-transform: uppercase; }
-  .f-val { font-size: 1.15rem; font-weight: 900; margin-top: 2px; }
-  .field-box.active .f-val { color: var(--yellow); }
-
-  .quick-chips { display: flex; gap: 6px; overflow-x: auto; margin: 10px 0; padding-bottom: 2px; }
-  .q-chip {
-    flex: 1;
-    min-width: 58px;
-    background: var(--bg);
-    border: 1px solid var(--yellow);
-    color: var(--yellow);
-    padding: 9px 4px;
-    border-radius: 9px;
-    font-size: 0.8rem;
-    font-weight: 800;
-    text-align: center;
-    cursor: pointer;
-  }
-  .q-chip:active { background: var(--yellow); color: #000; }
-
-  .numpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  .n-key {
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    color: var(--text);
-    height: 46px;
-    border-radius: 10px;
-    font-size: 1.25rem;
-    font-weight: 800;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-  }
-  .n-key:active { background: var(--surface-3); transform: scale(0.96); }
-
-  .primary-action {
-    width: 100%;
-    background: var(--green);
-    color: #052e16;
-    border: none;
-    border-radius: 12px;
-    padding: 14px;
-    font-size: 0.98rem;
-    font-weight: 900;
-    cursor: pointer;
-    margin-top: 10px;
-  }
-  .primary-action:active { transform: scale(0.98); }
-  .secondary-action {
-    width: 100%;
-    background: var(--surface-2);
-    color: var(--muted);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px;
-    font-size: 0.82rem;
-    font-weight: 800;
-    cursor: pointer;
-    margin-top: 8px;
+  function formatCurrentHHMM() {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    return `${hh}:${mm}`;
   }
 
-  .parc-item {
-    background: var(--surface-2);
-    border-radius: 11px;
-    padding: 10px 12px;
-    margin-bottom: 8px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-left: 4px solid var(--border);
-  }
-  .parc-item.pago { border-left-color: var(--primary); opacity: 0.88; }
-  .parc-item.antecipado { border-left-color: var(--green); background: rgba(34, 197, 94, 0.08); }
-  .parc-actions { display: flex; gap: 6px; }
-  .p-btn {
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--muted);
-    padding: 7px 10px;
-    border-radius: 8px;
-    font-size: 0.72rem;
-    font-weight: 800;
-    cursor: pointer;
-  }
-  .p-btn.on-pago { background: var(--primary); color: #082f49; border-color: var(--primary); }
-  .p-btn.on-ant { background: var(--green); color: #052e16; border-color: var(--green); }
+  // Fallback em memória caso IndexedDB e localStorage estejam bloqueados pelo ambiente
+  const memoryFallbackMap = new Map();
 
-  .pbar { width: 100%; height: 10px; background: var(--bg); border-radius: 99px; overflow: hidden; margin-top: 6px; }
-  .pfill { height: 100%; background: var(--green); transition: width 0.25s; }
+  const GeelyStorage = {
+    db: null,
+    useFallback: false,
+    initialized: false,
+    listeners: [],
+    lastSavedAt: null,
 
-  nav {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: rgba(11, 17, 32, 0.98);
-    border-top: 1px solid var(--border);
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    padding: 7px 2px 11px 2px;
-    z-index: 60;
+    /**
+     * Registra observador para indicador fixo no topo ("Salvando…" / "✓ Salvo às HH:MM")
+     */
+    onStatusChange(callback) {
+      if (typeof callback === 'function') {
+        this.listeners.push(callback);
+      }
+      return () => {
+        this.listeners = this.listeners.filter(fn => fn !== callback);
+      };
+    },
+
+    _emitStatus(status, detail) {
+      if (status === 'saved') {
+        this.lastSavedAt = new Date().toISOString();
+      }
+      const payload = {
+        status,
+        timeText: formatCurrentHHMM(),
+        engine: this.useFallback ? 'localStorage' : 'IndexedDB',
+        detail: detail || ''
+      };
+      this.listeners.forEach(fn => {
+        try {
+          fn(payload);
+        } catch (err) {
+          console.error('Erro ao notificar status de gravação:', err);
+        }
+      });
+    },
+
+    /**
+     * Solicita armazenamento persistente ao navegador para evitar limpeza automática
+     */
+    async requestPersistentStorage() {
+      try {
+        if (typeof navigator !== 'undefined' && navigator.storage && typeof navigator.storage.persist === 'function') {
+          const alreadyPersisted = await navigator.storage.persisted();
+          if (!alreadyPersisted) {
+            return await navigator.storage.persist();
+          }
+          return true;
+        }
+      } catch (err) {
+        console.warn('navigator.storage.persist() indisponível:', err);
+      }
+      return false;
+    },
+
+    _openIndexedDB() {
+      return new Promise((resolve, reject) => {
+        if (typeof indexedDB === 'undefined') {
+          reject(new Error('IndexedDB indisponível neste ambiente.'));
+          return;
+        }
+        let req;
+        try {
+          req = indexedDB.open(DB_NAME, DB_VERSION);
+        } catch (err) {
+          reject(err);
+          return;
+        }
+
+        req.onupgradeneeded = (event) => {
+          const db = event.target.result;
+          STORE_NAMES.forEach((storeName) => {
+            if (!db.objectStoreNames.contains(storeName)) {
+              db.createObjectStore(storeName, { keyPath: getKeyPath(storeName) });
+            }
+          });
+        };
+
+        req.onsuccess = (event) => {
+          const db = event.target.result;
+          db.onversionchange = () => {
+            db.close();
+            this.db = null;
+          };
+          resolve(db);
+        };
+
+        req.onerror = () => reject(req.error || new Error('Falha ao abrir IndexedDB.'));
+        req.onblocked = () => reject(new Error('Abertura do IndexedDB bloqueada.'));
+      });
+    },
+
+    _lsRead(storeName) {
+      try {
+        if (typeof localStorage !== 'undefined') {
+          const raw = localStorage.getItem(LS_PREFIX + storeName);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        }
+      } catch (err) {
+        // Fallback para memória se localStorage também lançar SecurityError
+      }
+      return deepClone(memoryFallbackMap.get(storeName) || []);
+    },
+
+    _lsWrite(storeName, items) {
+      const serialized = deepClone(items || []);
+      try {
+        if (typeof localStorage !== 'undefined') {
+          localStorage.setItem(LS_PREFIX + storeName, JSON.stringify(serialized));
+          return true;
+        }
+      } catch (err) {
+        // Fallback para memória
+      }
+      memoryFallbackMap.set(storeName, serialized);
+      return true;
+    },
+
+    /**
+     * Inicializa o banco (IndexedDB com fallback automático para localStorage)
+     */
+    async init() {
+      if (this.initialized) {
+        return this.loadAll();
+      }
+
+      try {
+        this.db = await this._openIndexedDB();
+        this.useFallback = false;
+      } catch (err) {
+        console.warn('IndexedDB bloqueado ou indisponível; usando fallback localStorage:', err.message);
+        this.db = null;
+        this.useFallback = true;
+      }
+
+      await this.requestPersistentStorage();
+      await this._seedInitialConfigIfEmpty();
+      this.initialized = true;
+      this._emitStatus('saved', 'Inicializado');
+      return this.loadAll();
+    },
+
+    async _seedInitialConfigIfEmpty() {
+      const existingSettings = await this._rawGetAll('settings');
+      if (!existingSettings || existingSettings.length === 0) {
+        await this._rawPutMany('settings', [deepClone(DEFAULT_SETTINGS)]);
+      } else {
+        await this._rawPutMany('settings', [{ ...deepClone(DEFAULT_SETTINGS), ...existingSettings[0], id: 'main' }]);
+      }
+
+      const existingPlatforms = await this._rawGetAll('platforms');
+      if (!existingPlatforms || existingPlatforms.length === 0) {
+        await this._rawPutMany('platforms', deepClone(DEFAULT_PLATFORMS));
+      }
+
+      const existingLocalities = await this._rawGetAll('localities');
+      if (!existingLocalities || existingLocalities.length === 0) {
+        await this._rawPutMany('localities', deepClone(DEFAULT_LOCALITIES));
+      }
+
+      const curSettings = (await this._rawGetAll('settings'))[0] || deepClone(DEFAULT_SETTINGS);
+      const existingInstallments = await this._rawGetAll('installments');
+      if (!existingInstallments || existingInstallments.length === 0) {
+        await this._rawPutMany('installments', buildDefaultInstallments(curSettings.prazoTotalMeses));
+      }
+    },
+
+    _rawGetAll(storeName) {
+      if (this.useFallback || !this.db) {
+        return Promise.resolve(this._lsRead(storeName));
+      }
+      return new Promise((resolve) => {
+        try {
+          const tx = this.db.transaction(storeName, 'readonly');
+          const store = tx.objectStore(storeName);
+          const req = store.getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => resolve(this._lsRead(storeName));
+        } catch (err) {
+          this.useFallback = true;
+          resolve(this._lsRead(storeName));
+        }
+      });
+    },
+
+    _rawPutMany(storeName, items) {
+      const kp = getKeyPath(storeName);
+      if (this.useFallback || !this.db) {
+        const current = this._lsRead(storeName);
+        const map = new Map(current.map(it => [it[kp], it]));
+        (items || []).forEach(it => {
+          if (it && it[kp] !== undefined && it[kp] !== null) {
+            map.set(it[kp], deepClone(it));
+          }
+        });
+        this._lsWrite(storeName, Array.from(map.values()));
+        return Promise.resolve();
+      }
+
+      return new Promise((resolve, reject) => {
+        try {
+          const tx = this.db.transaction(storeName, 'readwrite');
+          const store = tx.objectStore(storeName);
+          (items || []).forEach(it => {
+            if (it && it[kp] !== undefined && it[kp] !== null) {
+              store.put(deepClone(it));
+            }
+          });
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        } catch (err) {
+          this.useFallback = true;
+          this._rawPutMany(storeName, items).then(resolve).catch(reject);
+        }
+      });
+    },
+
+    _rawReplaceStore(storeName, items) {
+      const kp = getKeyPath(storeName);
+      if (this.useFallback || !this.db) {
+        this._lsWrite(storeName, deepClone(items || []));
+        return Promise.resolve();
+      }
+
+      return new Promise((resolve, reject) => {
+        try {
+          const tx = this.db.transaction(storeName, 'readwrite');
+          const store = tx.objectStore(storeName);
+          store.clear();
+          (items || []).forEach(it => {
+            if (it && it[kp] !== undefined && it[kp] !== null) {
+              store.put(deepClone(it));
+            }
+          });
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        } catch (err) {
+          this.useFallback = true;
+          this._lsWrite(storeName, deepClone(items || []));
+          resolve();
+        }
+      });
+    },
+
+    /**
+     * API: load(storeName) — Carrega uma coleção específica ou as configurações
+     */
+    async load(storeName) {
+      if (!this.initialized) await this.init();
+      if (!storeName) return this.loadAll();
+      const rows = await this._rawGetAll(storeName);
+      if (storeName === 'settings') {
+        return { ...deepClone(DEFAULT_SETTINGS), ...(rows[0] || {}), id: 'main' };
+      }
+      if (storeName === 'installments') {
+        return rows.sort((a, b) => Number(a.number) - Number(b.number));
+      }
+      return rows;
+    },
+
+    /**
+     * Carrega todo o estado consolidado da aplicação
+     */
+    async loadAll() {
+      if (!this.initialized) await this.init();
+      const [
+        settings,
+        platforms,
+        localities,
+        rides,
+        dailyLogs,
+        trips,
+        chargingLogs,
+        maintenanceLogs,
+        installments
+      ] = await Promise.all(STORE_NAMES.map(name => this.load(name)));
+
+      return {
+        settings,
+        platforms,
+        localities,
+        rides,
+        dailyLogs,
+        trips,
+        chargingLogs,
+        maintenanceLogs,
+        installments,
+        meta: {
+          engine: this.useFallback ? 'localStorage' : 'IndexedDB',
+          lastSavedAt: this.lastSavedAt
+        }
+      };
+    },
+
+    /**
+     * API: put(storeName, item) — Insere ou atualiza um registro
+     */
+    async put(storeName, item) {
+      if (!this.initialized) await this.init();
+      this._emitStatus('saving');
+      try {
+        await this._rawPutMany(storeName, [item]);
+        this._emitStatus('saved');
+        return item;
+      } catch (err) {
+        this._emitStatus('error', err.message);
+        throw err;
+      }
+    },
+
+    /**
+     * API: putMany(storeName, items) — Insere ou atualiza múltiplos registros em lote
+     */
+    async putMany(storeName, items) {
+      if (!this.initialized) await this.init();
+      this._emitStatus('saving');
+      try {
+        await this._rawPutMany(storeName, items);
+        this._emitStatus('saved');
+        return items;
+      } catch (err) {
+        this._emitStatus('error', err.message);
+        throw err;
+      }
+    },
+
+    /**
+     * API: del(storeName, id) — Exclui um registro pelo identificador
+     */
+    async del(storeName, id) {
+      if (!this.initialized) await this.init();
+      this._emitStatus('saving');
+      const kp = getKeyPath(storeName);
+
+      if (this.useFallback || !this.db) {
+        const current = this._lsRead(storeName);
+        this._lsWrite(storeName, current.filter(it => it[kp] !== id));
+        this._emitStatus('saved');
+        return true;
+      }
+
+      return new Promise((resolve, reject) => {
+        try {
+          const tx = this.db.transaction(storeName, 'readwrite');
+          const store = tx.objectStore(storeName);
+          store.delete(id);
+          tx.oncomplete = () => {
+            this._emitStatus('saved');
+            resolve(true);
+          };
+          tx.onerror = () => {
+            this._emitStatus('error', tx.error?.message);
+            reject(tx.error);
+          };
+        } catch (err) {
+          this.useFallback = true;
+          this.del(storeName, id).then(resolve).catch(reject);
+        }
+      });
+    },
+
+    /**
+     * API: saveSettings(partialSettings) — Atualiza parâmetros e sincroniza prazo de parcelas se alterado
+     */
+    async saveSettings(partialSettings) {
+      if (!this.initialized) await this.init();
+      const current = await this.load('settings');
+      const updated = { ...current, ...partialSettings, id: 'main' };
+      await this.put('settings', updated);
+      if (partialSettings && partialSettings.prazoTotalMeses !== undefined) {
+        await this._syncInstallmentRows(updated.prazoTotalMeses);
+      }
+      return updated;
+    },
+
+    async _syncInstallmentRows(totalMonths) {
+      const target = Math.max(1, Math.min(240, parseInt(totalMonths, 10) || 78));
+      const currentRows = await this.load('installments');
+      const byNum = new Map(currentRows.map(r => [Number(r.number), r]));
+      const nextRows = [];
+      for (let n = 1; n <= target; n++) {
+        nextRows.push(byNum.has(n) ? byNum.get(n) : {
+          number: n,
+          frontStatus: 'EM ABERTO',
+          backStatus: 'EM ABERTO',
+          paymentDate: '',
+          actualPaidAmount: null,
+          notes: ''
+        });
+      }
+      await this._rawReplaceStore('installments', nextRows);
+      this._emitStatus('saved');
+      return nextRows;
+    },
+
+    /**
+     * API: exportAll() — Gera objeto completo para backup JSON e registra timestamp
+     */
+    async exportAll() {
+      const all = await this.loadAll();
+      const nowISO = new Date().toISOString();
+      const updatedSettings = { ...all.settings, lastBackupAt: nowISO };
+      await this.put('settings', updatedSettings);
+
+      return {
+        appName: 'GEELY EX2 MAX — GESTÃO INTELIGENTE',
+        schemaVersion: 1,
+        exportedAt: nowISO,
+        data: {
+          settings: updatedSettings,
+          platforms: all.platforms,
+          localities: all.localities,
+          rides: all.rides,
+          dailyLogs: all.dailyLogs,
+          trips: all.trips,
+          chargingLogs: all.chargingLogs,
+          maintenanceLogs: all.maintenanceLogs,
+          installments: all.installments
+        }
+      };
+    },
+
+    /**
+     * Valida estrutura de arquivo JSON antes da restauração
+     */
+    validateBackupPayload(payload) {
+      if (!payload || typeof payload !== 'object') {
+        return { valid: false, error: 'O arquivo não é um objeto JSON válido.' };
+      }
+      const data = payload.data && typeof payload.data === 'object' ? payload.data : payload;
+      if (!data.settings || typeof data.settings !== 'object') {
+        return { valid: false, error: 'Estrutura inválida: bloco "settings" não encontrado.' };
+      }
+      const listKeys = ['platforms', 'localities', 'rides', 'dailyLogs', 'trips', 'chargingLogs', 'maintenanceLogs', 'installments'];
+      for (const k of listKeys) {
+        if (data[k] !== undefined && !Array.isArray(data[k])) {
+          return { valid: false, error: `Estrutura inválida: "${k}" deve ser um array.` };
+        }
+      }
+      return { valid: true, data };
+    },
+
+    /**
+     * API: replaceAll(payload) — Substitui integralmente os dados após validação
+     */
+    async replaceAll(payload) {
+      if (!this.initialized) await this.init();
+      const check = this.validateBackupPayload(payload);
+      if (!check.valid) {
+        throw new Error(check.error);
+      }
+      const d = check.data;
+      this._emitStatus('saving');
+
+      try {
+        const mergedSettings = { ...deepClone(DEFAULT_SETTINGS), ...d.settings, id: 'main' };
+        const platforms = Array.isArray(d.platforms) && d.platforms.length ? d.platforms : deepClone(DEFAULT_PLATFORMS);
+        const localities = Array.isArray(d.localities) && d.localities.length ? d.localities : deepClone(DEFAULT_LOCALITIES);
+        const installments = Array.isArray(d.installments) && d.installments.length
+          ? d.installments
+          : buildDefaultInstallments(mergedSettings.prazoTotalMeses);
+
+        await this._rawReplaceStore('settings', [mergedSettings]);
+        await this._rawReplaceStore('platforms', platforms);
+        await this._rawReplaceStore('localities', localities);
+        await this._rawReplaceStore('rides', d.rides || []);
+        await this._rawReplaceStore('dailyLogs', d.dailyLogs || []);
+        await this._rawReplaceStore('trips', d.trips || []);
+        await this._rawReplaceStore('chargingLogs', d.chargingLogs || []);
+        await this._rawReplaceStore('maintenanceLogs', d.maintenanceLogs || []);
+        await this._rawReplaceStore('installments', installments);
+
+        this._emitStatus('saved', 'Backup restaurado');
+        return this.loadAll();
+      } catch (err) {
+        this._emitStatus('error', err.message);
+        throw err;
+      }
+    },
+
+    /**
+     * Limpa todos os lançamentos e restaura padrões iniciais da planilha
+     */
+    async clearAllData() {
+      if (!this.initialized) await this.init();
+      this._emitStatus('saving');
+      const freshSettings = deepClone(DEFAULT_SETTINGS);
+      await this._rawReplaceStore('settings', [freshSettings]);
+      await this._rawReplaceStore('platforms', deepClone(DEFAULT_PLATFORMS));
+      await this._rawReplaceStore('localities', deepClone(DEFAULT_LOCALITIES));
+      await this._rawReplaceStore('rides', []);
+      await this._rawReplaceStore('dailyLogs', []);
+      await this._rawReplaceStore('trips', []);
+      await this._rawReplaceStore('chargingLogs', []);
+      await this._rawReplaceStore('maintenanceLogs', []);
+      await this._rawReplaceStore('installments', buildDefaultInstallments(freshSettings.prazoTotalMeses));
+      this._emitStatus('saved', 'Dados limpos');
+      return this.loadAll();
+    },
+
+    /**
+     * Verifica se há dados lançados e o último backup foi há mais de 7 dias
+     */
+    shouldRemindBackup(state) {
+      if (!state || !state.settings) return false;
+      const hasRecords =
+        (state.rides?.length || 0) > 0 ||
+        (state.dailyLogs?.length || 0) > 0 ||
+        (state.trips?.length || 0) > 0 ||
+        (state.chargingLogs?.length || 0) > 0 ||
+        (state.maintenanceLogs?.length || 0) > 0 ||
+        (state.installments?.some(i => i.frontStatus !== 'EM ABERTO' || i.backStatus !== 'EM ABERTO') || false);
+
+      if (!hasRecords) return false;
+      if (!state.settings.lastBackupAt) return true;
+      const elapsedMs = Date.now() - Date.parse(state.settings.lastBackupAt);
+      return isNaN(elapsedMs) || elapsedMs > (7 * 24 * 60 * 60 * 1000);
+    },
+
+    getDefaults() {
+      return {
+        settings: deepClone(DEFAULT_SETTINGS),
+        platforms: deepClone(DEFAULT_PLATFORMS),
+        localities: deepClone(DEFAULT_LOCALITIES),
+        installments: buildDefaultInstallments(DEFAULT_SETTINGS.prazoTotalMeses)
+      };
+    }
+  };
+
+  global.GeelyStorage = GeelyStorage;
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = GeelyStorage;
   }
-  .nav-btn {
-    background: none;
-    border: none;
-    color: var(--muted);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    font-size: 0.65rem;
-    font-weight: 800;
-    cursor: pointer;
-  }
-  .nav-btn.active { color: var(--primary); }
-  .nav-ico { font-size: 1.15rem; }
-
-  .modal-bg {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.75);
-    z-index: 90;
-    display: none;
-    align-items: flex-end;
-    justify-content: center;
-  }
-  .modal-sheet {
-    background: var(--surface);
-    width: 100%;
-    max-width: 540px;
-    border-top-left-radius: 20px;
-    border-top-right-radius: 20px;
-    padding: 16px;
-    border-top: 1px solid var(--border);
-  }
-  .toast {
-    position: fixed;
-    top: 64px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: var(--green);
-    color: #052e16;
-    font-weight: 900;
-    padding: 9px 16px;
-    border-radius: 99px;
-    font-size: 0.82rem;
-    z-index: 100;
-    display: none;
-  }
-</style>
-</head>
-<body>
-
-<header>
-  <div>
-    <div class="brand">🚗 <span>GELY X EX2</span></div>
-    <span class="sub-brand">Painel de Controle • Amortização • Operação</span>
-  </div>
-  <button class="help-pill" onclick="toggleManual()">📖 Guia Didático</button>
-</header>
-
-<div id="toast" class="toast">Atualizado!</div>
-
-<div class="container">
-
-  <div id="manual-box" class="card yellow-zone" style="display:none;">
-    <div class="sec-title"><span>📖 Como Usar o App GELY X EX2</span><button onclick="toggleManual()" style="background:none;border:none;color:var(--red);font-weight:800;cursor:pointer;">Fechar ✕</button></div>
-    <div style="font-size:0
+})(typeof window !== 'undefined' ? window : globalThis);
