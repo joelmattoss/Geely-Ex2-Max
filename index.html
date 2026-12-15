@@ -1,586 +1,1079 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0b1120">
-<title>GELY X EX2 • Painel de Controle</title>
-<style>
-  :root {
-    --bg: #0b1120;
-    --surface: #131c31;
-    --surface-2: #1c2842;
-    --surface-3: #253454;
-    --border: #2e4066;
-    --text: #f8fafc;
-    --muted: #94a3b8;
-    --primary: #38bdf8;
-    --primary-bg: rgba(56, 189, 248, 0.15);
-    --yellow: #facc15;
-    --yellow-bg: rgba(250, 204, 21, 0.15);
-    --green: #22c55e;
-    --green-bg: rgba(34, 197, 94, 0.15);
-    --red: #ef4444;
-    --red-bg: rgba(239, 68, 68, 0.15);
-    --purple: #a855f7;
-    --purple-bg: rgba(168, 85, 247, 0.15);
-    --radius: 14px;
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
-  body {
-    margin: 0;
-    padding: 0 0 88px 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-  }
-  header {
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    background: rgba(11, 17, 32, 0.95);
-    backdrop-filter: blur(10px);
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .brand { font-size: 1.15rem; font-weight: 900; letter-spacing: -0.4px; display: flex; align-items: center; gap: 8px; }
-  .brand span { color: var(--primary); }
-  .sub-brand { font-size: 0.7rem; color: var(--muted); display: block; font-weight: 600; }
-  .help-pill {
-    background: var(--yellow-bg);
-    color: var(--yellow);
-    border: 1px solid rgba(250, 204, 21, 0.4);
-    border-radius: 20px;
-    padding: 5px 10px;
-    font-size: 0.72rem;
-    font-weight: 800;
-    cursor: pointer;
-  }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Geely EX2 MAX — Painel Financeiro e Operacional Completo</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --purple: #a855f7;
+      --border: #334155;
+    }
 
-  .container { max-width: 600px; margin: 0 auto; padding: 12px; }
-  .tab-view { display: none; }
-  .tab-view.active { display: block; animation: fadeIn 0.16s ease; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; line-height: 1.45; }
+    .container { max-width: 1220px; margin: 0 auto; }
 
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 14px;
-    margin-bottom: 12px;
-  }
-  .card.yellow-zone { border-color: rgba(250, 204, 21, 0.45); }
-  .card.purple-zone { border-color: rgba(168, 85, 247, 0.5); }
+    /* Cabeçalho */
+    .header-card {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+    }
+    .header-info h1 { margin: 0 0 6px 0; font-size: 1.55rem; color: var(--primary); }
+    .header-info p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .vehicle-banner {
+      width: 260px; max-width: 100%; border-radius: 12px; overflow: hidden;
+      border: 2px solid var(--primary); background: #e2e8f0; text-align: center;
+    }
+    .vehicle-banner img { width: 100%; height: 135px; object-fit: cover; display: block; }
+    .vehicle-badge { background: #0f172a; color: #fff; font-size: 0.72rem; font-weight: 700; padding: 4px 8px; letter-spacing: 0.8px; }
 
-  .sec-title {
-    font-size: 0.76rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--muted);
-    font-weight: 800;
-    margin-bottom: 10px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .tag-edit {
-    background: var(--yellow-bg);
-    color: var(--yellow);
-    padding: 2px 7px;
-    border-radius: 6px;
-    font-size: 0.65rem;
-    font-weight: 800;
-  }
-  .tag-calc {
-    background: var(--surface-3);
-    color: var(--muted);
-    padding: 2px 7px;
-    border-radius: 6px;
-    font-size: 0.65rem;
-    font-weight: 700;
-  }
+    /* Navegação por Abas */
+    .tabs {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px;
+      background: var(--surface); padding: 8px; border-radius: 12px; border: 1px solid var(--border);
+    }
+    .tab-btn {
+      background: transparent; color: var(--muted); border: 1px solid transparent;
+      padding: 10px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+    .tab-btn:hover { color: var(--text); background: var(--surface-2); }
+    .tab-btn.active { background: var(--primary); color: #082f49; }
 
-  /* 5 Top Cards from Dashboard */
-  .top-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
-  .top-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
-  .top-card.wide { grid-column: span 2; display: flex; justify-content: space-between; align-items: center; }
-  .tc-lbl { font-size: 0.7rem; color: var(--muted); font-weight: 800; }
-  .tc-val { font-size: 1.25rem; font-weight: 900; margin-top: 2px; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
 
-  /* Interactive Stepper Rows */
-  .param-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 9px 0;
-    border-bottom: 1px solid rgba(46, 64, 102, 0.5);
-  }
-  .param-row:last-child { border-bottom: none; padding-bottom: 0; }
-  .param-name { font-size: 0.84rem; font-weight: 700; color: var(--text); }
-  .param-hint { font-size: 0.7rem; color: var(--muted); display: block; }
-  .stepper { display: flex; align-items: center; gap: 6px; }
-  .step-btn {
-    background: var(--surface-2);
-    border: 1.5px solid var(--border);
-    color: var(--text);
-    min-width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    font-size: 0.95rem;
-    font-weight: 900;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0 8px;
-  }
-  .step-btn:active { transform: scale(0.94); background: var(--surface-3); }
-  .step-btn.ylw { border-color: rgba(250, 204, 21, 0.5); color: var(--yellow); }
-  .step-val {
-    min-width: 82px;
-    text-align: center;
-    font-size: 0.92rem;
-    font-weight: 900;
-    color: var(--yellow);
-    background: var(--yellow-bg);
-    padding: 6px 8px;
-    border-radius: 8px;
-    cursor: pointer;
-  }
-  .calc-val {
-    font-size: 0.92rem;
-    font-weight: 800;
-    color: var(--primary);
-  }
+    /* Cards & Grids */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .kpi span { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.4px; }
+    .kpi strong { font-size: 1.25rem; }
+    .kpi.green strong { color: var(--success); }
+    .kpi.blue strong { color: var(--primary); }
+    .kpi.yellow strong { color: var(--warning); }
+    .kpi.red strong { color: var(--danger); }
+    .kpi.purple strong { color: var(--purple); }
 
-  /* Grids & Option Buttons */
-  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 20px; }
+    .card h2 { margin-top: 0; font-size: 1.15rem; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 16px; color: var(--primary); }
+    .card h3 { margin-top: 0; font-size: 1rem; color: var(--text); }
 
-  .opt-btn {
-    background: var(--surface-2);
-    border: 1.5px solid var(--border);
-    color: var(--text);
-    padding: 10px 6px;
-    border-radius: 11px;
-    font-size: 0.8rem;
-    font-weight: 800;
-    text-align: center;
-    cursor: pointer;
-  }
-  .opt-btn:active { transform: scale(0.96); }
-  .opt-btn.active { background: var(--primary-bg); border-color: var(--primary); color: var(--primary); }
-  .opt-btn.active-green { background: var(--green-bg); border-color: var(--green); color: var(--green); }
-  .opt-btn.active-purple { background: var(--purple-bg); border-color: var(--purple); color: var(--purple); }
-  .opt-btn small { display: block; font-size: 0.66rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
 
-  /* Field Box + Numpad */
-  .field-box {
-    background: var(--surface-2);
-    border: 2px solid var(--border);
-    border-radius: 11px;
-    padding: 9px 10px;
-    cursor: pointer;
-  }
-  .field-box.active { border-color: var(--yellow); background: var(--yellow-bg); }
-  .f-lbl { font-size: 0.68rem; color: var(--muted); font-weight: 800; text-transform: uppercase; }
-  .f-val { font-size: 1.15rem; font-weight: 900; margin-top: 2px; }
-  .field-box.active .f-val { color: var(--yellow); }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: #0f172a; color: var(--text); font-size: 0.92rem;
+    }
+    .field input:focus, .field select:focus { outline: none; border-color: var(--primary); }
 
-  .quick-chips { display: flex; gap: 6px; overflow-x: auto; margin: 10px 0; padding-bottom: 2px; }
-  .q-chip {
-    flex: 1;
-    min-width: 58px;
-    background: var(--bg);
-    border: 1px solid var(--yellow);
-    color: var(--yellow);
-    padding: 9px 4px;
-    border-radius: 9px;
-    font-size: 0.8rem;
-    font-weight: 800;
-    text-align: center;
-    cursor: pointer;
-  }
-  .q-chip:active { background: var(--yellow); color: #000; }
+    /* Blocos Plataformas */
+    .plat-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .plat-header { display: flex; justify-content: space-between; align-items: center; font-weight: 700; padding-bottom: 8px; margin-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .tag { padding: 2px 8px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; }
+    .tag-uber { background: #000; color: #fff; }
+    .tag-99 { background: #facc15; color: #000; }
+    .tag-estrada { background: #0284c7; color: #fff; }
+    .tag-outros { background: #6366f1; color: #fff; }
 
-  .numpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  .n-key {
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    color: var(--text);
-    height: 46px;
-    border-radius: 10px;
-    font-size: 1.25rem;
-    font-weight: 800;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-  }
-  .n-key:active { background: var(--surface-3); transform: scale(0.96); }
+    .preview-bar {
+      background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px;
+      display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: center; margin-bottom: 14px; font-size: 0.88rem;
+    }
 
-  .primary-action {
-    width: 100%;
-    background: var(--green);
-    color: #052e16;
-    border: none;
-    border-radius: 12px;
-    padding: 14px;
-    font-size: 0.98rem;
-    font-weight: 900;
-    cursor: pointer;
-    margin-top: 10px;
-  }
-  .primary-action:active { transform: scale(0.98); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    button.action { cursor: pointer; border: none; border-radius: 8px; padding: 10px 16px; font-weight: 700; font-size: 0.9rem; }
+    .btn-save { background: var(--success); color: #052e16; flex: 1; }
+    .btn-export { background: var(--primary); color: #082f49; }
+    .btn-clear { background: #334155; color: #f8fafc; }
+    .btn-sm { padding: 5px 9px; font-size: 0.75rem; border-radius: 6px; border: none; cursor: pointer; font-weight: 700; }
+    .btn-del { background: var(--danger); color: #fff; }
+    .btn-ok { background: var(--success); color: #052e16; }
+    .btn-ant { background: var(--purple); color: #fff; }
 
-  /* Parcela Row in Amortizacao */
-  .parc-item {
-    background: var(--surface-2);
-    border-radius: 11px;
-    padding: 10px 12px;
-    margin-bottom: 8px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-left: 4px solid var(--border);
-  }
-  .parc-item.pago { border-left-color: var(--primary); opacity: 0.85; }
-  .parc-item.antecipado { border-left-color: var(--green); background: rgba(34, 197, 94, 0.08); }
-  .parc-actions { display: flex; gap: 6px; }
-  .p-btn {
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--muted);
-    padding: 7px 10px;
-    border-radius: 8px;
-    font-size: 0.72rem;
-    font-weight: 800;
-    cursor: pointer;
-  }
-  .p-btn.on-pago { background: var(--primary); color: #082f49; border-color: var(--primary); }
-  .p-btn.on-ant { background: var(--green); color: #052e16; border-color: var(--green); }
+    /* Tabelas */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; min-width: 820px; }
+    th, td { padding: 9px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; background: #0f172a; position: sticky; top: 0; }
 
-  /* Progress Bar */
-  .pbar { width: 100%; height: 10px; background: var(--bg); border-radius: 99px; overflow: hidden; margin-top: 6px; }
-  .pfill { height: 100%; background: var(--green); transition: width 0.25s; }
+    /* Badges de status */
+    .badge { padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; display: inline-block; }
+    .bg-green { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid #22c55e; }
+    .bg-yellow { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #f59e0b; }
+    .bg-red { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #ef4444; }
+    .bg-purple { background: rgba(168, 85, 247, 0.2); color: #d8b4fe; border: 1px solid #a855f7; }
+    .bg-gray { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; }
 
-  /* Bottom Nav (5 Abas da Planilha) */
-  nav {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: rgba(11, 17, 32, 0.98);
-    border-top: 1px solid var(--border);
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    padding: 7px 2px 11px 2px;
-    z-index: 60;
-  }
-  .nav-btn {
-    background: none;
-    border: none;
-    color: var(--muted);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    font-size: 0.65rem;
-    font-weight: 800;
-    cursor: pointer;
-  }
-  .nav-btn.active { color: var(--primary); }
-  .nav-ico { font-size: 1.15rem; }
-
-  /* Modal Numpad for Direct Parameter Edit */
-  .modal-bg {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.75);
-    z-index: 90;
-    display: none;
-    align-items: flex-end;
-    justify-content: center;
-  }
-  .modal-sheet {
-    background: var(--surface);
-    width: 100%;
-    max-width: 540px;
-    border-top-left-radius: 20px;
-    border-top-right-radius: 20px;
-    padding: 16px;
-    border-top: 1px solid var(--border);
-  }
-  .toast {
-    position: fixed;
-    top: 64px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: var(--green);
-    color: #052e16;
-    font-weight: 900;
-    padding: 9px 16px;
-    border-radius: 99px;
-    font-size: 0.82rem;
-    z-index: 100;
-    display: none;
-  }
-</style>
+    .sim-box { background: linear-gradient(135deg, #2e1065 0%, #1e1b4b 100%); border: 1px solid var(--purple); border-radius: 12px; padding: 16px; }
+    .pote-card { background: var(--surface-2); border-left: 4px solid var(--primary); border-radius: 10px; padding: 14px; }
+    .pote-card.p2 { border-left-color: var(--purple); }
+    .pote-card.p3 { border-left-color: var(--warning); }
+    .pote-card.p4 { border-left-color: var(--success); }
+  </style>
 </head>
 <body>
-
-<header>
-  <div>
-    <div class="brand">🚗 <span>GELY X EX2</span></div>
-    <span class="sub-brand">Painel de Controle • Amortização • Operação</span>
-  </div>
-  <button class="help-pill" onclick="toggleManual()">📖 Guia Didático</button>
-</header>
-
-<div id="toast" class="toast">Atualizado!</div>
-
 <div class="container">
-
-  <!-- GUIA DIDÁTICO COLAPSÁVEL -->
-  <div id="manual-box" class="card yellow-zone" style="display:none;">
-    <div class="sec-title"><span>📖 Como Usar o App GELY X EX2</span><button onclick="toggleManual()" style="background:none;border:none;color:var(--red);font-weight:800;cursor:pointer;">Fechar ✕</button></div>
-    <div style="font-size:0.8rem;line-height:1.5;color:var(--text);">
-      <p style="margin:0 0 6px 0;"><strong style="color:var(--yellow);">🟨 Botões Amarelos = Você edita:</strong> Toque nos botões <strong>- / +</strong> ou direto no número amarelo para abrir o teclado na tela.</p>
-      <p style="margin:0 0 6px 0;"><strong style="color:var(--primary);">🟦 Valores Azuis/Brancos = Calculados:</strong> O sistema calcula automaticamente o valor financiado, metas, lucro limpo e datas.</p>
+  <!-- Cabeçalho -->
+  <div class="header-card">
+    <div class="header-info">
+      <h1>GEELY EX2 MAX — Painel Financeiro & Operacional</h1>
+      <p>Controle por Plataforma (Dinheiro / Pix / Cartão) • Meta Dinâmica • Viagens R$/km • Amortização Acelerada</p>
+    </div>
+    <div class="vehicle-banner">
+      <img src="geely-ex2-max.png" alt="Geely EX2 MAX" onerror="this.style.display='none'" />
+      <div class="vehicle-badge">GEELY EX2 MAX • 100% ELÉTRICO</div>
     </div>
   </div>
 
-  <!-- ABA 1: DASHBOARD -->
-  <div id="tab-dashboard" class="tab-view active">
-    <!-- Top Cards omitted for brevity in response display, full logic included in script -->
-    <div class="top-cards">
-      <div class="top-card">
-        <div class="tc-lbl">💰 FATURADO LÍQ. (MÊS)</div>
-        <div class="tc-val" style="color:var(--primary);" id="d-fat-mes">R$ 0,00</div>
+  <!-- Navegação -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="abrirAba('abaDashboard', this)">1. Dashboard & Simulador</button>
+    <button class="tab-btn" onclick="abrirAba('abaDiario', this)">2. Diário Operacional</button>
+    <button class="tab-btn" onclick="abrirAba('abaViagens', this)">3. Viagens (Estrada)</button>
+    <button class="tab-btn" onclick="abrirAba('abaAmortizacao', this)">4. Amortização (Frente/Trás)</button>
+    <button class="tab-btn" onclick="abrirAba('abaPracas', this)">5. Análise Praças & 4 Potes</button>
+  </div>
+
+  <!-- ==================== ABA 1: DASHBOARD ==================== -->
+  <div id="abaDashboard" class="tab-pane active">
+    <div class="kpi-grid">
+      <div class="kpi blue">
+        <span>Faturado Bruto (Mês Atual)</span>
+        <strong id="dashBrutoMes">R$ 0,00</strong>
       </div>
-      <div class="top-card">
-        <div class="tc-lbl">💸 CUSTO FIXO (MÊS)</div>
-        <div class="tc-val" style="color:var(--text);" id="d-custo-fixo">R$ 3.166,81</div>
+      <div class="kpi green">
+        <span>Lucro Limpo (Mês Atual)</span>
+        <strong id="dashLucroMes">R$ 0,00</strong>
       </div>
-      <div class="top-card">
-        <div class="tc-lbl">🟢 SOBRA P/ AMORTIZAR</div>
-        <div class="tc-val" id="d-sobra">-R$ 3.166,81</div>
+      <div class="kpi red">
+        <span>Custo Fixo Mensal</span>
+        <strong id="dashCustoFixo">R$ 3.250,00</strong>
       </div>
-      <div class="top-card">
-        <div class="tc-lbl">🎯 JUROS ECONOMIZADOS</div>
-        <div class="tc-val" style="color:var(--green);" id="d-juros-econ">R$ 0,00</div>
+      <div class="kpi purple">
+        <span>Sobra p/ Amortizar (Pote 2)</span>
+        <strong id="dashSobraAmort">R$ 0,00</strong>
       </div>
-      <div class="top-card wide">
-        <div>
-          <div class="tc-lbl">⚡ QUITAÇÃO PREVISTA</div>
-          <div class="tc-val" style="color:var(--yellow);" id="d-data-quit">16/04/2033</div>
+      <div class="kpi yellow">
+        <span>Meta Dinâmica Hoje</span>
+        <strong id="dashMetaHoje">R$ 0,00</strong>
+      </div>
+      <div class="kpi green">
+        <span>Juros Economizados</span>
+        <strong id="dashJurosEcon">R$ 0,00</strong>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Configurações do Contrato e Custos -->
+      <div class="card">
+        <h2>Configurações do Contrato & Custos Fixos</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label>Valor da Parcela Mensal (R$)</label>
+            <input type="number" step="0.01" id="cfgParcela" onchange="salvarConfig()" />
+          </div>
+          <div class="field">
+            <label>Prazo Total (Meses: 60 ou 78)</label>
+            <input type="number" id="cfgPrazo" onchange="regerarParcelasSeMudarPrazo()" />
+          </div>
+          <div class="field">
+            <label>Taxa de Juros Mensal (%)</label>
+            <input type="number" step="0.01" id="cfgJuros" onchange="salvarConfig()" />
+          </div>
+          <div class="field">
+            <label>Data da 1ª Parcela</label>
+            <input type="date" id="cfgData1" onchange="regerarParcelasSeMudarPrazo()" />
+          </div>
+          <div class="field">
+            <label>Seguro App (R$/mês)</label>
+            <input type="number" step="0.01" id="cfgSeguro" onchange="salvarConfig()" />
+          </div>
+          <div class="field">
+            <label>Reserva Manut./Pneus Fixa (R$/mês)</label>
+            <input type="number" step="0.01" id="cfgReservaFixa" onchange="salvarConfig()" />
+          </div>
+          <div class="field">
+            <label>Provisão EV Variável (R$/km)</label>
+            <input type="number" step="0.01" id="cfgProvKm" onchange="salvarConfig()" />
+          </div>
+          <div class="field">
+            <label>Dias de Trabalho / Mês</label>
+            <input type="number" id="cfgDiasMes" onchange="salvarConfig()" />
+          </div>
+          <div class="field">
+            <label>Meta Mensal de Amortização (R$)</label>
+            <input type="number" step="0.01" id="cfgMetaAmort" onchange="salvarConfig()" />
+          </div>
+          <div class="field">
+            <label>Recargas Base / Solar (R$/mês)</label>
+            <input type="number" step="0.01" id="cfgSolar" onchange="salvarConfig()" />
+          </div>
         </div>
-        <div style="text-align:right;">
-          <div class="tc-lbl">CONTRATO QUITADO</div>
-          <div class="tc-val" style="color:var(--green);" id="d-pct-quit">0,0%</div>
+        <button class="action btn-save" style="width:100%; margin-top:8px;" onclick="salvarConfig()">Aplicar & Recalcular Tudo</button>
+      </div>
+
+      <!-- Progresso e Simulador de Meta -->
+      <div>
+        <div class="card">
+          <h2>Progresso da Quitação</h2>
+          <div class="grid-2" style="font-size:0.92rem;">
+            <div>Parcelas Quitadas: <strong id="progQuitadas">0</strong></div>
+            <div>Parcelas Restantes: <strong id="progRestantes">60</strong></div>
+            <div>% Contrato Quitado: <strong id="progPct" style="color:var(--success)">0,0%</strong></div>
+            <div>Data Prevista Quitação: <strong id="progDataFim" style="color:var(--primary)">-</strong></div>
+            <div>Valor Nominal Pago: <strong id="progPagoNom">R$ 0,00</strong></div>
+            <div>Saldo Nominal Restante: <strong id="progSaldoNom">R$ 0,00</strong></div>
+          </div>
+        </div>
+
+        <div class="sim-box">
+          <h3 style="color:#e9d5ff; margin-bottom:10px;">Simulador de Quitação Antecipada (Do Fim p/ Frente)</h3>
+          <div class="field">
+            <label style="color:#d8b4fe;">Quantas parcelas do FIM você quer simular antecipar?</label>
+            <input type="number" min="0" id="simQtd" value="6" oninput="atualizarSimulador()" />
+          </div>
+          <div style="font-size:0.92rem; line-height:1.7; color:#f3e8ff;">
+            <div>Nova última parcela: <strong id="simNovaUltima">-</strong></div>
+            <div>Nova data de quitação: <strong id="simNovaData" style="color:#4ade80;">-</strong></div>
+            <div>Custo para quitar hoje (VP): <strong id="simCustoHoje">R$ 0,00</strong></div>
+            <div>Economia estimada de juros: <strong id="simEconomia" style="color:#fbbf24;">R$ 0,00</strong></div>
+          </div>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- ABA 2: DIÁRIO OPERACIONAL -->
-  <div id="tab-diario" class="tab-view">
+    <!-- Conciliação por Meio de Recebimento -->
     <div class="card">
-      <div class="sec-title"><span>⚡ Atalhos de Turno (1 Toque)</span></div>
-      <div class="grid-2">
-        <button class="opt-btn" style="border-color:var(--primary);" onclick="presetDiario('polo')">
-          🏙️ Polo Firme (10h)<small>Bruto R$ 520 • 240 km • 28 corr.</small>
-        </button>
-        <button class="opt-btn" style="border-color:var(--green);" onclick="presetDiario('remanso')">
-          🏠 Remanso Pico<small>Bruto R$ 130 • 55 km • 10 corr.</small>
-        </button>
+      <h2>Conciliação de Caixa Acumulada (Todos os Lançamentos)</h2>
+      <div class="grid-4">
+        <div class="kpi green"><span>Total Dinheiro (Mão)</span><strong id="concDin">R$ 0,00</strong></div>
+        <div class="kpi green"><span>Total Pix (Conta)</span><strong id="concPix">R$ 0,00</strong></div>
+        <div class="kpi yellow"><span>Total Cartão / Saldo Apps</span><strong id="concCar">R$ 0,00</strong></div>
+        <div class="kpi blue"><span>Total Gastos Pista + Provisão</span><strong id="concGastos">R$ 0,00</strong></div>
       </div>
-    </div>
-
-    <div class="card yellow-zone">
-      <div class="sec-title"><span>🧭 Lançamento Diário Operacional</span><span class="tag-edit">POR BOTÕES</span></div>
-
-      <div class="grid-4" id="d-date-grp" style="margin-bottom:8px;">
-        <button class="opt-btn active" onclick="setDDate(0, this)">Hoje<small id="dd-0"></small></button>
-        <button class="opt-btn" onclick="setDDate(-1, this)">Ontem<small id="dd-1"></small></button>
-        <button class="opt-btn" onclick="setDDate(-2, this)">-2 Dias<small id="dd-2"></small></button>
-        <button class="opt-btn" onclick="setDDate(-3, this)">-3 Dias<small id="dd-3"></small></button>
-      </div>
-
-      <div class="grid-3" id="d-status-grp" style="margin-bottom:8px;">
-        <button class="opt-btn active-green" onclick="setDStatus('SIM', this)">✅ RODEI (SIM)</button>
-        <button class="opt-btn" onclick="setDStatus('FOLGA', this)">🛌 FOLGA</button>
-        <button class="opt-btn" onclick="setDStatus('MANUTENCAO', this)">🔧 MANUTENÇÃO</button>
-      </div>
-
-      <div class="grid-4" id="d-praca-grp" style="margin-bottom:10px;">
-        <button class="opt-btn active" onclick="setDPraca('Polo', this)">🏙️ Polo</button>
-        <button class="opt-btn" onclick="setDPraca('Remanso', this)">🏠 Remanso</button>
-        <button class="opt-btn" onclick="setDPraca('Estrada', this)">🛣️ Estrada</button>
-        <button class="opt-btn" onclick="setDPraca('Misto', this)">🔀 Misto</button>
-      </div>
-
-      <!-- Métodos de Pagamento -->
-      <div style="font-size:0.7rem;color:var(--muted);font-weight:800;margin-bottom:4px;">FORMA DE PAGAMENTO</div>
-      <div class="grid-3" id="d-pag-grp" style="margin-bottom:10px;">
-        <button class="opt-btn active" onclick="setDPag('App', this)">📱 App</button>
-        <button class="opt-btn" onclick="setDPag('Dinheiro', this)">💵 Dinheiro</button>
-        <button class="opt-btn" onclick="setDPag('Misto', this)">🔀 Misto</button>
-      </div>
-
-      <div class="grid-2" style="margin-bottom:8px;">
-        <div class="field-box active" id="df-bruto" onclick="selectDField('bruto')">
-          <div class="f-lbl">💵 Bruto (R$)</div>
-          <div class="f-val" id="dv-bruto">0,00</div>
-        </div>
-        <div class="field-box" id="df-corridas" onclick="selectDField('corridas')">
-          <div class="f-lbl">🚘 Corridas</div>
-          <div class="f-val" id="dv-corridas">0</div>
-        </div>
-      </div>
-
-      <div class="grid-2" style="margin-bottom:8px;">
-        <div class="field-box" id="df-taxas" onclick="selectDField('taxas')">
-          <div class="f-lbl">📉 Taxas App (R$)</div>
-          <div class="f-val" id="dv-taxas">0,00</div>
-        </div>
-        <div class="field-box" id="df-recarga" onclick="selectDField('recarga')">
-          <div class="f-lbl">⚡ Recarga Elétrica (R$)</div>
-          <div class="f-val" id="dv-recarga">0,00</div>
-        </div>
-      </div>
-
-      <div class="grid-3" style="margin-bottom:8px;">
-        <div class="field-box" id="df-pista" onclick="selectDField('pista')">
-          <div class="f-lbl">🍔 Gastos Pista (R$)</div>
-          <div class="f-val" id="dv-pista">0,00</div>
-        </div>
-        <div class="field-box" id="df-bonus" onclick="selectDField('bonus')">
-          <div class="f-lbl">🎁 Bônus/Dina (R$)</div>
-          <div class="f-val" id="dv-bonus">0,00</div>
-        </div>
-        <div class="field-box" id="df-km" onclick="selectDField('km')">
-          <div class="f-lbl">🛣️ KM Rodado</div>
-          <div class="f-val" id="dv-km">0</div>
-        </div>
-      </div>
-
-      <div class="quick-chips" id="d-chips"></div>
-
-      <!-- Numpad -->
-      <div class="numpad">
-        <button class="n-key" onclick="dKey('1')">1</button>
-        <button class="n-key" onclick="dKey('2')">2</button>
-        <button class="n-key" onclick="dKey('3')">3</button>
-        <button class="n-key" onclick="dKey('4')">4</button>
-        <button class="n-key" onclick="dKey('5')">5</button>
-        <button class="n-key" onclick="dKey('6')">6</button>
-        <button class="n-key" onclick="dKey('7')">7</button>
-        <button class="n-key" onclick="dKey('8')">8</button>
-        <button class="n-key" onclick="dKey('9')">9</button>
-        <button class="n-key" style="color:var(--yellow);" onclick="dKey('.')">,</button>
-        <button class="n-key" onclick="dKey('0')">0</button>
-        <button class="n-key" style="color:var(--red);" onclick="dBack()">⌫</button>
-      </div>
-
-      <button class="primary-action" onclick="saveDiario()">✅ SALVAR NO DIÁRIO</button>
     </div>
   </div>
 
-  <nav>
-    <button class="nav-btn active" onclick="goTab('dashboard', this)"><span class="nav-ico">📊</span>Painel</button>
-    <button class="nav-btn" onclick="goTab('diario', this)"><span class="nav-ico">🧭</span>Diário</button>
-    <button class="nav-btn" onclick="goTab('viagens', this)"><span class="nav-ico">🛣️</span>Viagens</button>
-    <button class="nav-btn" onclick="goTab('amort', this)"><span class="nav-ico">⚡</span>Amortizar</button>
-    <button class="nav-btn" onclick="goTab('pracas', this)"><span class="nav-ico">🏆</span>Praças</button>
-  </nav>
+  <!-- ==================== ABA 2: DIÁRIO OPERACIONAL ==================== -->
+  <div id="abaDiario" class="tab-pane">
+    <div class="card">
+      <h2>Novo Registro — Diário Operacional (Por Plataforma & Pagamento)</h2>
+      <div class="grid-4">
+        <div class="field">
+          <label>Data</label>
+          <input type="date" id="dData" />
+        </div>
+        <div class="field">
+          <label>Status do Dia</label>
+          <select id="dStatus">
+            <option value="SIM">SIM (Trabalhei)</option>
+            <option value="FOLGA">NÃO (Folga)</option>
+            <option value="MANUTENCAO">MANUTENÇÃO</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Praça / Operação</label>
+          <select id="dPraca">
+            <option value="Remanso">Remanso</option>
+            <option value="Polo">Polo Petrolina / Juazeiro</option>
+            <option value="Estrada">Estrada (Viagem)</option>
+            <option value="Misto">Misto</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Qtd. de Corridas</label>
+          <input type="number" id="dCorridas" placeholder="0" oninput="atualizarPreviaDiario()" />
+        </div>
+      </div>
 
+      <div class="grid-4">
+        <div class="field">
+          <label>KM Inicial (Odômetro)</label>
+          <input type="number" step="0.1" id="dKmIni" placeholder="0" oninput="calcularKmOdometro()" />
+        </div>
+        <div class="field">
+          <label>KM Final (Odômetro)</label>
+          <input type="number" step="0.1" id="dKmFim" placeholder="0" oninput="calcularKmOdometro()" />
+        </div>
+        <div class="field">
+          <label>KM Rodados no Dia</label>
+          <input type="number" step="0.1" id="dKmTotal" placeholder="0" oninput="atualizarPreviaDiario()" />
+        </div>
+        <div class="field">
+          <label>Horas Trabalhadas</label>
+          <input type="number" step="0.1" id="dHoras" placeholder="Ex: 8.5" oninput="atualizarPreviaDiario()" />
+        </div>
+      </div>
+
+      <!-- Blocos Individuais por Plataforma -->
+      <div class="grid-4" style="margin-top:10px; margin-bottom:14px;">
+        <div class="plat-box">
+          <div class="plat-header"><span class="tag tag-uber">UBER</span><span id="subUber">R$ 0,00</span></div>
+          <div class="field"><label>Dinheiro (R$)</label><input type="number" step="0.01" id="u_din" placeholder="0,00" oninput="atualizarPreviaDiario()" /></div>
+          <div class="field"><label>Pix (R$)</label><input type="number" step="0.01" id="u_pix" placeholder="0,00" oninput="atualizarPreviaDiario()" /></div>
+          <div class="field"><label>Cartão / App (R$)</label><input type="number" step="0.01" id="u_car" placeholder="0,00" oninput="atualizarPreviaDiario()" /></div>
+        </div>
+
+        <div class="plat-box">
+          <div class="plat-header"><span class="tag tag-99">99 POP / PLUS</span><span id="sub99">R$ 0,00</span></div>
+          <div class="field"><label>Dinheiro (R$)</label><input type="number" step="0.01" id="n_din" placeholder="0,00" oninput="atualizarPreviaDiario()" /></div>
+          <div class="field"><label>Pix (R$)</label><input type="number" step="0.01" id="n_pix" placeholder="0,00" oninput="atualizarPreviaDiario()" /></div>
+          <div class="field"><label>Cartão / App (R$)</label><input type="number" step="0.01" id="n_car" placeholder="0,00" oninput="atualizarPreviaDiario()" /></div>
+        </div>
+
+        <div class="plat-box">
+          <div class="plat-header"><span class="tag tag-estrada">ESTRADA</span><span id="subEst">R$ 0,00</span></div>
+          <div class="field"><label>Dinheiro (R$)</label><input type="number" step="0.01" id="e_din" placeholder="0,00" oninput="atualizarPreviaDiario()" /></div>
+          <div class="field"><label>Pix (R$)</label><input type="number" step="0.01" id="e_pix" placeholder="0,00" oninput="atualizarPreviaDiario()" /></div>
+          <div class="field"><label>Cartão (R$)</label><input type="number" step="0.01" id="e_car" placeholder="0,00" oninput="atualizarPreviaDiario()" /></div>
+        </div>
+
+        <div class="plat-box">
+          <div class="plat-header"><span class="tag tag-outros">OUTROS APPS</span><span id="subOut">R$ 0,00</span></div>
+          <div class="field"><label>Dinheiro (R$)</label><input type="number" step="0.01" id="o_din" placeholder="0,00" oninput="atualizarPreviaDiario()" /></div>
+          <div class="field"><label>Pix (R$)</label><input type="number" step="0.01" id="o_pix" placeholder="0,00" oninput="atualizarPreviaDiario()" /></div>
+          <div class="field"><label>Cartão / App (R$)</label><input type="number" step="0.01" id="o_car" placeholder="0,00" oninput="atualizarPreviaDiario()" /></div>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="field">
+          <label>Taxas Retidas Apps (R$)</label>
+          <input type="number" step="0.01" id="dTaxas" placeholder="0,00" oninput="atualizarPreviaDiario()" />
+        </div>
+        <div class="field">
+          <label>Recarga Elétrica (R$)</label>
+          <input type="number" step="0.01" id="dRecarga" placeholder="0,00" oninput="atualizarPreviaDiario()" />
+        </div>
+        <div class="field">
+          <label>Gastos Pista (Alim./Pedágio/Lavagem)</label>
+          <input type="number" step="0.01" id="dGastos" placeholder="0,00" oninput="atualizarPreviaDiario()" />
+        </div>
+        <div class="field">
+          <label>Observação</label>
+          <input type="text" id="dObs" placeholder="Opcional" />
+        </div>
+      </div>
+
+      <div class="preview-bar" id="previaDiarioBar">
+        <span><strong>Bruto:</strong> R$ 0,00</span>
+        <span>Din: R$ 0,00 | Pix: R$ 0,00 | Cartão: R$ 0,00</span>
+        <span>Provisão EV: R$ 0,00</span>
+        <span style="color:var(--success); font-weight:700;">Lucro Limpo: R$ 0,00 (R$ 0,00/km)</span>
+      </div>
+
+      <div class="btn-row">
+        <button class="action btn-save" onclick="salvarDiario()">Salvar Dia Operacional</button>
+        <button class="action btn-export" onclick="exportarCSV()">Exportar Excel (CSV)</button>
+        <button class="action btn-clear" onclick="limparDiario()">Limpar Campos</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Histórico Diário Operacional</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Praça</th>
+              <th>Uber / 99 / Est / Out</th>
+              <th>Din / Pix / Car</th>
+              <th>Bruto</th>
+              <th>Taxas+Gastos+Prov</th>
+              <th>Lucro Limpo</th>
+              <th>KM (R$/km)</th>
+              <th>Meta Dia</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyDiario"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ABA 3: VIAGENS (ESTRADA) ==================== -->
+  <div id="abaViagens" class="tab-pane">
+    <div class="card">
+      <h2>Lançar Viagem de Estrada (Cálculo R$/km e R$/kWh)</h2>
+      <div class="grid-4">
+        <div class="field"><label>Data da Viagem</label><input type="date" id="vData" /></div>
+        <div class="field"><label>Destino / Rota</label><input type="text" id="vRota" placeholder="Ex: Remanso -> Petrolina" /></div>
+        <div class="field"><label>KM Total da Viagem</label><input type="number" step="0.1" id="vKm" placeholder="0" oninput="atualizarPreviaViagem()" /></div>
+        <div class="field"><label>kWh Recarregados</label><input type="number" step="0.1" id="vKwh" placeholder="Ex: 35" oninput="atualizarPreviaViagem()" /></div>
+      </div>
+      <div class="grid-4">
+        <div class="field"><label>Recebido em Dinheiro (R$)</label><input type="number" step="0.01" id="vDin" placeholder="0,00" oninput="atualizarPreviaViagem()" /></div>
+        <div class="field"><label>Recebido em Pix (R$)</label><input type="number" step="0.01" id="vPix" placeholder="0,00" oninput="atualizarPreviaViagem()" /></div>
+        <div class="field"><label>Recebido em Cartão/App (R$)</label><input type="number" step="0.01" id="vCar" placeholder="0,00" oninput="atualizarPreviaViagem()" /></div>
+        <div class="field"><label>Taxas / Comissão (R$)</label><input type="number" step="0.01" id="vTaxas" placeholder="0,00" oninput="atualizarPreviaViagem()" /></div>
+      </div>
+      <div class="grid-3">
+        <div class="field"><label>Custo Recarga Eletroposto (R$)</label><input type="number" step="0.01" id="vRecarga" placeholder="0,00" oninput="atualizarPreviaViagem()" /></div>
+        <div class="field"><label>Pedágio (R$)</label><input type="number" step="0.01" id="vPedagio" placeholder="0,00" oninput="atualizarPreviaViagem()" /></div>
+        <div class="field"><label>Alimentação / Outros (R$)</label><input type="number" step="0.01" id="vAlim" placeholder="0,00" oninput="atualizarPreviaViagem()" /></div>
+      </div>
+      <div class="preview-bar" id="previaViagemBar">
+        <span>Bruto: R$ 0,00</span>
+        <span>Lucro Limpo: R$ 0,00</span>
+        <span>R$/km: R$ 0,00</span>
+        <span>Custo Energia: R$ 0,00/kWh</span>
+      </div>
+      <button class="action btn-save" style="width:100%;" onclick="salvarViagem()">Salvar Viagem</button>
+    </div>
+
+    <div class="card">
+      <h2>Histórico de Viagens & Rentabilidade por KM</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Rota</th>
+              <th>KM</th>
+              <th>Din / Pix / Car</th>
+              <th>Bruto</th>
+              <th>Custos Totais</th>
+              <th>Lucro Limpo</th>
+              <th>R$/km</th>
+              <th>R$/kWh</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyViagens"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ABA 4: AMORTIZAÇÃO ==================== -->
+  <div id="abaAmortizacao" class="tab-pane">
+    <div class="card">
+      <h2>Controle de Parcelas — Quitação Normal (Frente) vs. Antecipada (Trás)</h2>
+      <p style="color:var(--muted); font-size:0.88rem; margin-top:-8px; margin-bottom:14px;">
+        <strong>Frente (PAGO):</strong> quita a parcela do mês atual pelo valor integral. &nbsp;|&nbsp;
+        <strong>Trás (ANTECIPADO):</strong> quita parcelas do FIM para o começo pelo <strong>Valor Presente</strong>, abatendo os juros futuros.
+      </p>
+      <div class="table-wrap" style="max-height: 560px; overflow-y: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Nº</th>
+              <th>Vencimento</th>
+              <th>Status</th>
+              <th>Valor Normal</th>
+              <th>Valor Presente (Hoje)</th>
+              <th>Economia de Juros</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyParcelas"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ABA 5: ANÁLISE PRAÇAS & 4 POTES ==================== -->
+  <div id="abaPracas" class="tab-pane">
+    <div class="card">
+      <h2>Análise Comparativa por Praça / Rota</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Praça / Rota</th>
+              <th>Dias Rodados</th>
+              <th>Corridas</th>
+              <th>Faturamento Bruto</th>
+              <th>Lucro Limpo</th>
+              <th>Média Lucro/Dia</th>
+              <th>R$/km</th>
+              <th>R$/hora</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyPracas"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Regra dos 4 Potes (Distribuição do Lucro Limpo do Mês Atual)</h2>
+      <p style="color:var(--muted); font-size:0.88rem; margin-top:-8px; margin-bottom:14px;">
+        Divisão automática do lucro limpo acumulado no mês atual após cobrir a parcela e custos fixos:
+      </p>
+      <div class="grid-4">
+        <div class="pote-card">
+          <div style="font-size:0.8rem; color:var(--muted);">POTE 1 • OBRIGAÇÕES (Parcela + Fixos)</div>
+          <strong style="font-size:1.3rem; color:var(--primary);" id="pote1">R$ 0,00</strong>
+          <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">Cobertura mensal obrigatória do carro</div>
+        </div>
+        <div class="pote-card p2">
+          <div style="font-size:0.8rem; color:var(--muted);">POTE 2 • AMORTIZAÇÃO (50% da Sobra)</div>
+          <strong style="font-size:1.3rem; color:var(--purple);" id="pote2">R$ 0,00</strong>
+          <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">Livre para quitar parcelas de trás p/ frente</div>
+        </div>
+        <div class="pote-card p3">
+          <div style="font-size:0.8rem; color:var(--muted);">POTE 3 • RESERVA EXTRA EV (20% da Sobra)</div>
+          <strong style="font-size:1.3rem; color:var(--warning);" id="pote3">R$ 0,00</strong>
+          <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">Fundo de segurança / pneus / imprevistos</div>
+        </div>
+        <div class="pote-card p4">
+          <div style="font-size:0.8rem; color:var(--muted);">POTE 4 • RENDA LIVRE (30% da Sobra)</div>
+          <strong style="font-size:1.3rem; color:var(--success);" id="pote4">R$ 0,00</strong>
+          <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">Seu ganho líquido pessoal no mês</div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
-  let appState = JSON.parse(localStorage.getItem('gely_x_ex2_v1')) || {
-    cfg: { parcela: 2416.81, juros: 0.99, prazo: 78, seguro: 450, manut: 300, recargaFixa: 0, diasBase: 12 },
-    parcelasStatus: {},
-    diario: [],
-    viagens: []
+  const KEY_CFG = 'geely_ex2_cfg_v3';
+  const KEY_DIARIO = 'geely_ex2_diario_v3';
+  const KEY_VIAGENS = 'geely_ex2_viagens_v3';
+  const KEY_PARCELAS = 'geely_ex2_parcelas_v3';
+
+  const defaultCfg = {
+    parcela: 2500.00,
+    prazo: 60,
+    juros: 0.99,
+    data1: '2027-02-16',
+    seguro: 450.00,
+    reservaFixa: 300.00,
+    provKm: 0.12,
+    diasMes: 26,
+    metaAmort: 1500.00,
+    solar: 0.00
   };
 
-  let dForm = { offset: 0, status: 'SIM', praca: 'Polo', pagamento: 'App', bruto: '0', taxas: '0', recarga: '0', pista: '0', bonus: '0', km: '0', corridas: '0' };
-  let activeDField = 'bruto';
+  function getCfg() {
+    return Object.assign({}, defaultCfg, JSON.parse(localStorage.getItem(KEY_CFG) || '{}'));
+  }
 
-  function setDPag(p, btn) {
-    dForm.pagamento = p;
-    document.querySelectorAll('#d-pag-grp .opt-btn').forEach(b => b.classList.remove('active'));
+  function num(id) {
+    const v = parseFloat(document.getElementById(id).value);
+    return isNaN(v) ? 0 : v;
+  }
+
+  function fmt(v) {
+    return (v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
+
+  function abrirAba(id, btn) {
+    document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
     btn.classList.add('active');
   }
 
-  function selectDField(f) {
-    activeDField = f;
-    document.querySelectorAll('#tab-diario .field-box').forEach(b => b.classList.remove('active'));
-    document.getElementById('df-' + f).classList.add('active');
+  // ==================== CONFIGURAÇÕES & PARCELAS ====================
+  function carregarInputsCfg() {
+    const c = getCfg();
+    document.getElementById('cfgParcela').value = c.parcela;
+    document.getElementById('cfgPrazo').value = c.prazo;
+    document.getElementById('cfgJuros').value = c.juros;
+    document.getElementById('cfgData1').value = c.data1;
+    document.getElementById('cfgSeguro').value = c.seguro;
+    document.getElementById('cfgReservaFixa').value = c.reservaFixa;
+    document.getElementById('cfgProvKm').value = c.provKm;
+    document.getElementById('cfgDiasMes').value = c.diasMes;
+    document.getElementById('cfgMetaAmort').value = c.metaAmort;
+    document.getElementById('cfgSolar').value = c.solar;
   }
 
-  function dKey(k) {
-    let cur = dForm[activeDField];
-    if (k === '.' && cur.includes('.')) return;
-    dForm[activeDField] = (cur === '0' && k !== '.') ? k : cur + k;
-    renderDForm();
+  function gerarListaParcelas(c, existentes = []) {
+    const lista = [];
+    const [ano, mes, dia] = c.data1.split('-').map(Number);
+    for (let i = 1; i <= c.prazo; i++) {
+      const dt = new Date(ano, (mes - 1) + (i - 1), dia);
+      const iso = dt.toISOString().split('T')[0];
+      const antiga = existentes.find(p => p.numero === i);
+      lista.push({
+        numero: i,
+        vencimento: iso,
+        status: antiga ? antiga.status : 'EM ABERTO' // EM ABERTO | PAGO | ANTECIPADO
+      });
+    }
+    return lista;
   }
 
-  function dBack() {
-    let cur = dForm[activeDField];
-    dForm[activeDField] = cur.length > 1 ? cur.slice(0, -1) : '0';
-    renderDForm();
+  function getParcelas() {
+    const c = getCfg();
+    let p = JSON.parse(localStorage.getItem(KEY_PARCELAS) || 'null');
+    if (!p || p.length !== c.prazo) {
+      p = gerarListaParcelas(c, p || []);
+      localStorage.setItem(KEY_PARCELAS, JSON.stringify(p));
+    }
+    return p;
   }
 
-  function renderDForm() {
-    ['bruto', 'taxas', 'recarga', 'pista', 'bonus'].forEach(k => {
-      document.getElementById('dv-' + k).textContent = (parseFloat(dForm[k]) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+  function salvarConfig() {
+    const c = {
+      parcela: num('cfgParcela'),
+      prazo: parseInt(document.getElementById('cfgPrazo').value) || 60,
+      juros: num('cfgJuros'),
+      data1: document.getElementById('cfgData1').value || '2027-02-16',
+      seguro: num('cfgSeguro'),
+      reservaFixa: num('cfgReservaFixa'),
+      provKm: num('cfgProvKm'),
+      diasMes: parseInt(document.getElementById('cfgDiasMes').value) || 26,
+      metaAmort: num('cfgMetaAmort'),
+      solar: num('cfgSolar')
+    };
+    localStorage.setItem(KEY_CFG, JSON.stringify(c));
+    atualizarTudo();
+  }
+
+  function regerarParcelasSeMudarPrazo() {
+    salvarConfig();
+    const c = getCfg();
+    const atuais = JSON.parse(localStorage.getItem(KEY_PARCELAS) || '[]');
+    const novas = gerarListaParcelas(c, atuais);
+    localStorage.setItem(KEY_PARCELAS, JSON.stringify(novas));
+    atualizarTudo();
+  }
+
+  function alterarStatusParcela(numero, novoStatus) {
+    const parcelas = getParcelas();
+    const item = parcelas.find(p => p.numero === numero);
+    if (item) {
+      item.status = item.status === novoStatus ? 'EM ABERTO' : novoStatus;
+      localStorage.setItem(KEY_PARCELAS, JSON.stringify(parcelas));
+      atualizarTudo();
+    }
+  }
+
+  // Cálculo de Valor Presente (descontando juros compostos mensais até o vencimento)
+  function calcularVPParcela(numeroParcela, parcelasAbertasAntes, c) {
+    const i = c.juros / 100;
+    const n = Math.max(1, parcelasAbertasAntes);
+    const vp = c.parcela / Math.pow(1 + i, n);
+    return { vp, economia: Math.max(0, c.parcela - vp) };
+  }
+
+  // ==================== DIÁRIO OPERACIONAL ====================
+  document.getElementById('dData').valueAsDate = new Date();
+  document.getElementById('vData').valueAsDate = new Date();
+
+  function calcularKmOdometro() {
+    const ini = num('dKmIni');
+    const fim = num('dKmFim');
+    if (fim > ini) {
+      document.getElementById('dKmTotal').value = (fim - ini).toFixed(1);
+    }
+    atualizarPreviaDiario();
+  }
+
+  function lerFormDiario() {
+    const c = getCfg();
+    const uber = { din: num('u_din'), pix: num('u_pix'), car: num('u_car') };
+    const n99  = { din: num('n_din'), pix: num('n_pix'), car: num('n_car') };
+    const est  = { din: num('e_din'), pix: num('e_pix'), car: num('e_car') };
+    const out  = { din: num('o_din'), pix: num('o_pix'), car: num('o_car') };
+
+    const totUber = uber.din + uber.pix + uber.car;
+    const tot99   = n99.din + n99.pix + n99.car;
+    const totEst  = est.din + est.pix + est.car;
+    const totOut  = out.din + out.pix + out.car;
+
+    const totDin = uber.din + n99.din + est.din + out.din;
+    const totPix = uber.pix + n99.pix + est.pix + out.pix;
+    const totCar = uber.car + n99.car + est.car + out.car;
+
+    const bruto = totUber + tot99 + totEst + totOut;
+    const taxas = num('dTaxas');
+    const recarga = num('dRecarga');
+    const gastos = num('dGastos');
+    const km = num('dKmTotal');
+    const horas = num('dHoras');
+    const corridas = parseInt(document.getElementById('dCorridas').value) || 0;
+    const provisao = km * c.provKm;
+    const lucroLimpo = bruto - taxas - recarga - gastos - provisao;
+
+    return {
+      uber, n99, est, out, totUber, tot99, totEst, totOut,
+      totDin, totPix, totCar, bruto, taxas, recarga, gastos, km, horas, corridas, provisao, lucroLimpo
+    };
+  }
+
+  function atualizarPreviaDiario() {
+    const d = lerFormDiario();
+    document.getElementById('subUber').textContent = fmt(d.totUber);
+    document.getElementById('sub99').textContent   = fmt(d.tot99);
+    document.getElementById('subEst').textContent  = fmt(d.totEst);
+    document.getElementById('subOut').textContent  = fmt(d.totOut);
+    const rKm = d.km > 0 ? d.lucroLimpo / d.km : 0;
+
+    document.getElementById('previaDiarioBar').innerHTML = `
+      <span><strong>Bruto:</strong> ${fmt(d.bruto)}</span>
+      <span>Din: ${fmt(d.totDin)} | Pix: ${fmt(d.totPix)} | Cartão: ${fmt(d.totCar)}</span>
+      <span>Provisão EV: ${fmt(d.provisao)}</span>
+      <span style="color:var(--success); font-weight:700;">Lucro Limpo: ${fmt(d.lucroLimpo)} (${fmt(rKm)}/km)</span>
+    `;
+  }
+
+  function salvarDiario() {
+    const data = document.getElementById('dData').value;
+    if (!data) return alert('Selecione a data.');
+    const status = document.getElementById('dStatus').value;
+    const praca = document.getElementById('dPraca').value;
+    const obs = document.getElementById('dObs').value.trim();
+    const d = lerFormDiario();
+
+    const lista = JSON.parse(localStorage.getItem(KEY_DIARIO) || '[]');
+    lista.unshift({ id: Date.now(), data, status, praca, obs, ...d });
+    localStorage.setItem(KEY_DIARIO, JSON.stringify(lista));
+    limparDiario();
+    atualizarTudo();
+  }
+
+  function excluirDiario(id) {
+    if (!confirm('Excluir este registro diário?')) return;
+    const lista = JSON.parse(localStorage.getItem(KEY_DIARIO) || '[]').filter(x => x.id !== id);
+    localStorage.setItem(KEY_DIARIO, JSON.stringify(lista));
+    atualizarTudo();
+  }
+
+  function limparDiario() {
+    ['dCorridas','dKmIni','dKmFim','dKmTotal','dHoras','u_din','u_pix','u_car','n_din','n_pix','n_car','e_din','e_pix','e_car','o_din','o_pix','o_car','dTaxas','dRecarga','dGastos','dObs']
+      .forEach(id => document.getElementById(id).value = '');
+    atualizarPreviaDiario();
+  }
+
+  // ==================== VIAGENS (ESTRADA) ====================
+  function lerFormViagem() {
+    const km = num('vKm');
+    const kwh = num('vKwh');
+    const din = num('vDin');
+    const pix = num('vPix');
+    const car = num('vCar');
+    const bruto = din + pix + car;
+    const taxas = num('vTaxas');
+    const recarga = num('vRecarga');
+    const pedagio = num('vPedagio');
+    const alim = num('vAlim');
+    const custos = taxas + recarga + pedagio + alim;
+    const lucro = bruto - custos;
+    const rKm = km > 0 ? lucro / km : 0;
+    const rKwh = kwh > 0 ? recarga / kwh : 0;
+    return { km, kwh, din, pix, car, bruto, taxas, recarga, pedagio, alim, custos, lucro, rKm, rKwh };
+  }
+
+  function atualizarPreviaViagem() {
+    const v = lerFormViagem();
+    document.getElementById('previaViagemBar').innerHTML = `
+      <span>Bruto: ${fmt(v.bruto)}</span>
+      <span style="color:var(--success); font-weight:700;">Lucro Limpo: ${fmt(v.lucro)}</span>
+      <span>R$/km: ${fmt(v.rKm)}</span>
+      <span>Custo Energia: ${fmt(v.rKwh)}/kWh</span>
+    `;
+  }
+
+  function salvarViagem() {
+    const data = document.getElementById('vData').value;
+    const rota = document.getElementById('vRota').value.trim() || 'Viagem Estrada';
+    if (!data) return alert('Informe a data da viagem.');
+    const v = lerFormViagem();
+    const lista = JSON.parse(localStorage.getItem(KEY_VIAGENS) || '[]');
+    lista.unshift({ id: Date.now(), data, rota, ...v });
+    localStorage.setItem(KEY_VIAGENS, JSON.stringify(lista));
+    ['vRota','vKm','vKwh','vDin','vPix','vCar','vTaxas','vRecarga','vPedagio','vAlim'].forEach(id => document.getElementById(id).value = '');
+    atualizarPreviaViagem();
+    atualizarTudo();
+  }
+
+  function excluirViagem(id) {
+    if (!confirm('Excluir esta viagem?')) return;
+    const lista = JSON.parse(localStorage.getItem(KEY_VIAGENS) || '[]').filter(x => x.id !== id);
+    localStorage.setItem(KEY_VIAGENS, JSON.stringify(lista));
+    atualizarTudo();
+  }
+
+  // ==================== RENDERIZAÇÃO & CÁLCULOS GLOBAIS ====================
+  function atualizarSimulador() {
+    const c = getCfg();
+    const parcelas = getParcelas();
+    const abertas = parcelas.filter(p => p.status === 'EM ABERTO');
+    const qtd = Math.min(parseInt(document.getElementById('simQtd').value) || 0, abertas.length);
+
+    if (abertas.length === 0) {
+      document.getElementById('simNovaUltima').textContent = 'Quitado!';
+      document.getElementById('simNovaData').textContent = 'Quitado!';
+      document.getElementById('simCustoHoje').textContent = fmt(0);
+      document.getElementById('simEconomia').textContent = fmt(0);
+      return;
+    }
+
+    const alvoIdx = abertas.length - 1 - qtd;
+    let custoTotal = 0;
+    let econTotal = 0;
+
+    for (let k = 0; k < qtd; k++) {
+      const idxNoAberto = abertas.length - 1 - k;
+      const mesesDesconto = idxNoAberto + 1;
+      const calc = calcularVPParcela(abertas[idxNoAberto].numero, mesesDesconto, c);
+      custoTotal += calc.vp;
+      econTotal += calc.economia;
+    }
+
+    if (alvoIdx < 0) {
+      document.getElementById('simNovaUltima').textContent = 'Quitação Total!';
+      document.getElementById('simNovaData').textContent = 'Hoje';
+    } else {
+      const novaUlt = abertas[alvoIdx];
+      document.getElementById('simNovaUltima').textContent = `Parcela #${novaUlt.numero}`;
+      document.getElementById('simNovaData').textContent = novaUlt.vencimento.split('-').reverse().join('/');
+    }
+    document.getElementById('simCustoHoje').textContent = fmt(custoTotal);
+    document.getElementById('simEconomia').textContent = fmt(econTotal);
+  }
+
+  function atualizarTudo() {
+    const c = getCfg();
+    const diario = JSON.parse(localStorage.getItem(KEY_DIARIO) || '[]');
+    const viagens = JSON.parse(localStorage.getItem(KEY_VIAGENS) || '[]');
+    const parcelas = getParcelas();
+
+    // 1. Parcelas & Amortização
+    const tbodyP = document.getElementById('tbodyParcelas');
+    tbodyP.innerHTML = '';
+    let quitadas = 0, jurosEconTotal = 0, abertasContador = 0;
+
+    parcelas.forEach(p => {
+      if (p.status === 'EM ABERTO') abertasContador++;
+      const calc = calcularVPParcela(p.numero, abertasContador, c);
+      if (p.status !== 'EM ABERTO') quitadas++;
+      if (p.status === 'ANTECIPADO') jurosEconTotal += calc.economia;
+
+      let badge = '<span class="badge bg-gray">EM ABERTO</span>';
+      if (p.status === 'PAGO') badge = '<span class="badge bg-green">PAGO (FRENTE)</span>';
+      if (p.status === 'ANTECIPADO') badge = '<span class="badge bg-purple">ANTECIPADO (TRÁS)</span>';
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong>#${p.numero}</strong></td>
+        <td>${p.vencimento.split('-').reverse().join('/')}</td>
+        <td>${badge}</td>
+        <td>${fmt(c.parcela)}</td>
+        <td>${fmt(calc.vp)}</td>
+        <td style="color:#fbbf24;">${fmt(calc.economia)}</td>
+        <td>
+          <button class="btn-sm btn-ok" onclick="alterarStatusParcela(${p.numero}, 'PAGO')">Pago</button>
+          <button class="btn-sm btn-ant" onclick="alterarStatusParcela(${p.numero}, 'ANTECIPADO')">Antecipar</button>
+        </td>
+      `;
+      tbodyP.appendChild(tr);
     });
-    document.getElementById('dv-corridas').textContent = dForm.corridas;
-    document.getElementById('dv-km').textContent = dForm.km;
-  }
 
-  function saveDiario() {
-    const bruto = parseFloat(dForm.bruto) || 0;
-    const taxas = parseFloat(dForm.taxas) || 0;
-    const recarga = parseFloat(dForm.recarga) || 0;
-    const pista = parseFloat(dForm.pista) || 0;
-    const bonus = parseFloat(dForm.bonus) || 0;
-    const lucro = (bruto - taxas) - recarga - pista + bonus;
+    const restantes = c.prazo - quitadas;
+    const abertasLista = parcelas.filter(p => p.status === 'EM ABERTO');
+    const ultimaAberta = abertasLista.length ? abertasLista[abertasLista.length - 1].vencimento.split('-').reverse().join('/') : 'Quitado!';
 
-    appState.diario.unshift({
-      id: Date.now(),
-      date: new Date().toISOString().split('T')[0],
-      status: dForm.status,
-      praca: dForm.praca,
-      pagamento: dForm.pagamento,
-      bruto, taxas, recarga, pista, bonus, lucro,
-      km: parseFloat(dForm.km) || 0,
-      corridas: parseInt(dForm.corridas) || 0
+    document.getElementById('progQuitadas').textContent = `${quitadas} / ${c.prazo}`;
+    document.getElementById('progRestantes').textContent = restantes;
+    document.getElementById('progPct').textContent = `${((quitadas / c.prazo) * 100).toFixed(1)}%`;
+    document.getElementById('progDataFim').textContent = ultimaAberta;
+    document.getElementById('progPagoNom').textContent = fmt(quitadas * c.parcela);
+    document.getElementById('progSaldoNom').textContent = fmt(restantes * c.parcela);
+    document.getElementById('dashJurosEcon').textContent = fmt(jurosEconTotal);
+
+    // 2. Diário Operacional & Meta Dinâmica
+    const mesAtual = new Date().toISOString().slice(0, 7);
+    const custoFixoMes = c.parcela + c.seguro + c.reservaFixa + c.solar;
+    const objetivoMes = custoFixoMes + c.metaAmort;
+
+    let brutoMes = 0, lucroMes = 0, diasTrabalhadosMes = 0;
+    let totDinGeral = 0, totPixGeral = 0, totCarGeral = 0, totGastosGeral = 0;
+
+    // Agrupamento por Praça
+    const pracasMap = {};
+
+    const tbodyD = document.getElementById('tbodyDiario');
+    tbodyD.innerHTML = '';
+
+    // Ordena cronológico para calcular meta dinâmica progressiva
+    const diarioOrdenado = [...diario].sort((a, b) => a.data.localeCompare(b.data));
+    let acumuladoMes = 0;
+    let diasFeitosNoMes = 0;
+
+    diarioOrdenado.forEach(item => {
+      const isMesAtual = item.data.startsWith(mesAtual);
+      const diasRestantes = Math.max(1, c.diasMes - diasFeitosNoMes);
+      const faltaParaMetaMes = Math.max(0, objetivoMes - acumuladoMes);
+      const metaDoDia = item.status === 'SIM' ? (faltaParaMetaMes / diasRestantes) : 0;
+
+      if (isMesAtual && item.status === 'SIM') {
+        acumuladoMes += item.lucroLimpo;
+        diasFeitosNoMes++;
+        brutoMes += item.bruto;
+        lucroMes += item.lucroLimpo;
+        diasTrabalhadosMes++;
+      }
+
+      totDinGeral += item.totDin;
+      totPixGeral += item.totPix;
+      totCarGeral += item.totCar;
+      totGastosGeral += (item.taxas + item.recarga + item.gastos + item.provisao);
+
+      if (item.status === 'SIM') {
+        if (!pracasMap[item.praca]) pracasMap[item.praca] = { dias: 0, corridas: 0, bruto: 0, lucro: 0, km: 0, horas: 0 };
+        pracasMap[item.praca].dias++;
+        pracasMap[item.praca].corridas += item.corridas;
+        pracasMap[item.praca].bruto += item.bruto;
+        pracasMap[item.praca].lucro += item.lucroLimpo;
+        pracasMap[item.praca].km += item.km;
+        pracasMap[item.praca].horas += item.horas;
+      }
+
+      item._metaCalculada = metaDoDia;
     });
 
-    localStorage.setItem('gely_x_ex2_v1', JSON.stringify(appState));
-    dForm = { ...dForm, bruto: '0', taxas: '0', recarga: '0', pista: '0', bonus: '0', km: '0', corridas: '0' };
-    renderDForm();
-    alert('Dia registrado com sucesso!');
+    // Renderiza tabela do mais recente para o mais antigo
+    [...diarioOrdenado].reverse().forEach(r => {
+      const rKm = r.km > 0 ? r.lucroLimpo / r.km : 0;
+      const bateu = r.lucroLimpo >= r._metaCalculada;
+      const metaBadge = r.status !== 'SIM'
+        ? `<span class="badge bg-gray">${r.status}</span>`
+        : (bateu ? `<span class="badge bg-green">Meta: ${fmt(r._metaCalculada)}</span>` : `<span class="badge bg-yellow">Meta: ${fmt(r._metaCalculada)}</span>`);
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong>${r.data.split('-').reverse().join('/')}</strong>${r.obs ? `<br><small style="color:#94a3b8">${r.obs}</small>` : ''}</td>
+        <td>${r.praca}</td>
+        <td>U:${fmt(r.totUber)} | 99:${fmt(r.tot99)}<br>E:${fmt(r.totEst)} | O:${fmt(r.totOut)}</td>
+        <td>D:${fmt(r.totDin)}<br>P:${fmt(r.totPix)} | C:${fmt(r.totCar)}</td>
+        <td><strong>${fmt(r.bruto)}</strong></td>
+        <td style="color:#f87171">${fmt(r.taxas + r.recarga + r.gastos + r.provisao)}</td>
+        <td style="color:#4ade80"><strong>${fmt(r.lucroLimpo)}</strong></td>
+        <td>${r.km} km<br><small>(${fmt(rKm)}/km)</small></td>
+        <td>${metaBadge}</td>
+        <td><button class="btn-sm btn-del" onclick="excluirDiario(${r.id})">X</button></td>
+      `;
+      tbodyD.appendChild(tr);
+    });
+
+    // 3. Viagens
+    const tbodyV = document.getElementById('tbodyViagens');
+    tbodyV.innerHTML = '';
+    viagens.forEach(v => {
+      totDinGeral += v.din;
+      totPixGeral += v.pix;
+      totCarGeral += v.car;
+      totGastosGeral += v.custos;
+
+      let badgeRkm = 'bg-yellow';
+      if (v.rKm >= 1.0) badgeRkm = 'bg-green';
+      else if (v.rKm < 0.5) badgeRkm = 'bg-red';
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${v.data.split('-').reverse().join('/')}</td>
+        <td><strong>${v.rota}</strong></td>
+        <td>${v.km} km</td>
+        <td>D:${fmt(v.din)} | P:${fmt(v.pix)} | C:${fmt(v.car)}</td>
+        <td>${fmt(v.bruto)}</td>
+        <td style="color:#f87171">${fmt(v.custos)}</td>
+        <td style="color:#4ade80"><strong>${fmt(v.lucro)}</strong></td>
+        <td><span class="badge ${badgeRkm}">${fmt(v.rKm)}/km</span></td>
+        <td>${fmt(v.rKwh)}/kWh</td>
+        <td><button class="btn-sm btn-del" onclick="excluirViagem(${v.id})">X</button></td>
+      `;
+      tbodyV.appendChild(tr);
+    });
+
+    // 4. Dashboard KPIs & Meta Dinâmica Hoje
+    const diasRestHoje = Math.max(1, c.diasMes - diasTrabalhadosMes);
+    const metaHoje = Math.max(0, (objetivoMes - lucroMes) / diasRestHoje);
+    const sobraLivreMes = Math.max(0, lucroMes - custoFixoMes);
+
+    document.getElementById('dashBrutoMes').textContent = fmt(brutoMes);
+    document.getElementById('dashLucroMes').textContent = fmt(lucroMes);
+    document.getElementById('dashCustoFixo').textContent = fmt(custoFixoMes);
+    document.getElementById('dashSobraAmort').textContent = fmt(sobraLivreMes * 0.50);
+    document.getElementById('dashMetaHoje').textContent = fmt(metaHoje);
+
+    document.getElementById('concDin').textContent = fmt(totDinGeral);
+    document.getElementById('concPix').textContent = fmt(totPixGeral);
+    document.getElementById('concCar').textContent = fmt(totCarGeral);
+    document.getElementById('concGastos').textContent = fmt(totGastosGeral);
+
+    // 5. Tabela Praças & 4 Potes
+    const tbodyPr = document.getElementById('tbodyPracas');
+    tbodyPr.innerHTML = '';
+    Object.keys(pracasMap).forEach(nome => {
+      const p = pracasMap[nome];
+      const medDia = p.dias > 0 ? p.lucro / p.dias : 0;
+      const rKm = p.km > 0 ? p.lucro / p.km : 0;
+      const rHr = p.horas > 0 ? p.lucro / p.horas : 0;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong>${nome}</strong></td>
+        <td>${p.dias}</td>
+        <td>${p.corridas}</td>
+        <td>${fmt(p.bruto)}</td>
+        <td style="color:#4ade80"><strong>${fmt(p.lucro)}</strong></td>
+        <td>${fmt(medDia)}</td>
+        <td>${fmt(rKm)}/km</td>
+        <td>${fmt(rHr)}/h</td>
+      `;
+      tbodyPr.appendChild(tr);
+    });
+
+    document.getElementById('pote1').textContent = fmt(Math.min(lucroMes, custoFixoMes));
+    document.getElementById('pote2').textContent = fmt(sobraLivreMes * 0.50);
+    document.getElementById('pote3').textContent = fmt(sobraLivreMes * 0.20);
+    document.getElementById('pote4').textContent = fmt(sobraLivreMes * 0.30);
+
+    atualizarSimulador();
   }
 
-  function goTab(tab, btn) {
-    document.querySelectorAll('.tab-view').forEach(t => t.classList.remove('active'));
-    document.getElementById('tab-' + tab).classList.add('active');
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
+  function exportarCSV() {
+    const diario = JSON.parse(localStorage.getItem(KEY_DIARIO) || '[]');
+    if (!diario.length) return alert('Sem dados no Diário Operacional para exportar.');
+    const head = ['Data','Status','Praca','Corridas','KM','Horas','Uber_Din','Uber_Pix','Uber_Car','99_Din','99_Pix','99_Car','Est_Din','Est_Pix','Est_Car','Out_Din','Out_Pix','Out_Car','Total_Din','Total_Pix','Total_Car','Bruto','Taxas','Recarga','Gastos','Provisao_EV','Lucro_Limpo','Obs'];
+    const rows = diario.map(r => [
+      r.data, r.status, r.praca, r.corridas, r.km, r.horas,
+      r.uber.din, r.uber.pix, r.uber.car,
+      r.n99.din, r.n99.pix, r.n99.car,
+      r.est.din, r.est.pix, r.est.car,
+      r.out.din, r.out.pix, r.out.car,
+      r.totDin, r.totPix, r.totCar, r.bruto, r.taxas, r.recarga, r.gastos, r.provisao.toFixed(2), r.lucroLimpo.toFixed(2),
+      `"${(r.obs || '').replace(/"/g, '""')}"`
+    ].join(';'));
+
+    const blob = new Blob(['\uFEFF' + [head.join(';'), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'Geely_EX2_MAX_Operacional_Completo.csv';
+    a.click();
   }
 
-  renderDForm();
+  carregarInputsCfg();
+  atualizarTudo();
 </script>
 </body>
 </html>
