@@ -1,649 +1,390 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Painel Financeiro - GEELY EX2 MAX</title>
-    <style>
-        :root {
-            --bg-dark: #0f172a;
-            --card-bg: #1e293b;
-            --card-border: #334155;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --accent-blue: #38bdf8;
-            --accent-green: #22c55e;
-            --accent-amber: #f59e0b;
-            --accent-purple: #a855f7;
-            --danger: #ef4444;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-        }
-
-        body {
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            padding: 16px;
-            max-width: 900px;
-            margin: 0 auto;
-        }
-
-        /* Cabeçalho com Imagem do Veículo */
-        .header-card {
-            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-            border: 1px solid var(--card-border);
-            border-radius: 16px;
-            overflow: hidden;
-            margin-bottom: 20px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
-        }
-
-        .car-banner {
-            width: 100%;
-            height: 220px;
-            object-fit: cover;
-            object-position: center;
-            display: block;
-            background-color: #cbd5e1;
-        }
-
-        .header-info {
-            padding: 16px 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .header-info h1 {
-            font-size: 1.4rem;
-            letter-spacing: 0.5px;
-            color: var(--accent-blue);
-        }
-
-        .header-info span {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            background: rgba(56, 189, 248, 0.1);
-            padding: 4px 10px;
-            border-radius: 20px;
-            border: 1px solid rgba(56, 189, 248, 0.3);
-        }
-
-        /* Resumo Geral do Lançamento Atual */
-        .summary-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-            gap: 12px;
-            margin-bottom: 20px;
-        }
-
-        .summary-box {
-            background-color: var(--card-bg);
-            border: 1px solid var(--card-border);
-            border-radius: 12px;
-            padding: 14px;
-            text-align: center;
-        }
-
-        .summary-box small {
-            display: block;
-            color: var(--text-muted);
-            font-size: 0.78rem;
-            margin-bottom: 4px;
-            text-transform: uppercase;
-        }
-
-        .summary-box strong {
-            font-size: 1.25rem;
-        }
-
-        .val-total { color: var(--accent-blue); }
-        .val-cash { color: var(--accent-green); }
-        .val-digital { color: var(--accent-purple); }
-        .val-net { color: var(--accent-amber); }
-
-        /* Seção de Data e KM */
-        .meta-bar {
-            background-color: var(--card-bg);
-            border: 1px solid var(--card-border);
-            border-radius: 12px;
-            padding: 14px;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 12px;
-            margin-bottom: 20px;
-        }
-
-        .input-group label {
-            display: block;
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            margin-bottom: 5px;
-        }
-
-        .input-group input {
-            width: 100%;
-            background-color: #0f172a;
-            border: 1px solid var(--card-border);
-            color: var(--text-main);
-            padding: 10px;
-            border-radius: 8px;
-            font-size: 0.95rem;
-        }
-
-        .input-group input:focus {
-            outline: none;
-            border-color: var(--accent-blue);
-        }
-
-        /* Blocos Individuais por Plataforma */
-        .section-title {
-            font-size: 1rem;
-            color: var(--text-muted);
-            margin-bottom: 12px;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-        }
-
-        .platforms-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 14px;
-            margin-bottom: 20px;
-        }
-
-        .platform-card {
-            background-color: var(--card-bg);
-            border: 1px solid var(--card-border);
-            border-radius: 14px;
-            padding: 16px;
-            transition: transform 0.15s ease;
-        }
-
-        .platform-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 12px;
-            padding-bottom: 8px;
-            border-bottom: 1px solid var(--card-border);
-        }
-
-        .platform-name {
-            font-weight: 700;
-            font-size: 1.05rem;
-        }
-
-        .platform-subtotal {
-            font-size: 0.9rem;
-            font-weight: 600;
-            color: var(--accent-blue);
-        }
-
-        .badge-uber { border-top: 4px solid #ffffff; }
-        .badge-99 { border-top: 4px solid #facc15; }
-        .badge-indrive { border-top: 4px solid #a3e635; }
-        .badge-estrada { border-top: 4px solid #38bdf8; }
-        .badge-outros { border-top: 4px solid #c084fc; }
-
-        .payment-row {
-            display: grid;
-            grid-template-columns: 85px 1fr;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 8px;
-        }
-
-        .payment-row label {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-        }
-
-        .payment-row input {
-            width: 100%;
-            background-color: #0f172a;
-            border: 1px solid var(--card-border);
-            color: var(--text-main);
-            padding: 8px 10px;
-            border-radius: 8px;
-            font-size: 0.95rem;
-            text-align: right;
-        }
-
-        .payment-row input:focus {
-            outline: none;
-            border-color: var(--accent-blue);
-        }
-
-        /* Botões */
-        .actions {
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-            margin-bottom: 28px;
-        }
-
-        button {
-            cursor: pointer;
-            border: none;
-            border-radius: 10px;
-            padding: 12px 20px;
-            font-weight: 600;
-            font-size: 0.95rem;
-            transition: opacity 0.2s;
-        }
-
-        button:hover {
-            opacity: 0.9;
-        }
-
-        .btn-save {
-            background-color: var(--accent-green);
-            color: #052e16;
-            flex: 2;
-        }
-
-        .btn-export {
-            background-color: var(--accent-blue);
-            color: #082f49;
-            flex: 1;
-        }
-
-        .btn-clear {
-            background-color: var(--card-border);
-            color: var(--text-main);
-        }
-
-        /* Histórico */
-        .history-card {
-            background-color: var(--card-bg);
-            border: 1px solid var(--card-border);
-            border-radius: 14px;
-            padding: 16px;
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.85rem;
-            min-width: 650px;
-        }
-
-        th, td {
-            padding: 10px 8px;
-            text-align: left;
-            border-bottom: 1px solid var(--card-border);
-        }
-
-        th {
-            color: var(--text-muted);
-            font-weight: 600;
-        }
-
-        .btn-del {
-            background: rgba(239, 68, 68, 0.15);
-            color: var(--danger);
-            padding: 4px 8px;
-            border-radius: 6px;
-            font-size: 0.78rem;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Geely EX2 MAX — Controle Operacional e Financeiro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background-color: #0f172a; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
+    .card { background-color: #1e293b; border: 1px solid #334155; border-radius: 0.75rem; }
+    .input-field { background-color: #0f172a; border: 1px solid #475569; color: #f8fafc; border-radius: 0.5rem; padding: 0.5rem 0.75rem; width: 100%; }
+    .input-field:focus { outline: none; border-color: #38bdf8; }
+  </style>
 </head>
-<body>
+<body class="p-4 md:p-6 max-w-6xl mx-auto">
 
-    <!-- Cabeçalho com Foto do Veículo -->
-    <div class="header-card">
-        <!-- Salve a imagem do carro na mesma pasta com o nome geely-ex2-max.png -->
-        <img src="geely-ex2-max.png" alt="GEELY EX2 MAX" class="car-banner" onerror="this.style.display='none'">
-        <div class="header-info">
+  <!-- Cabeçalho com Identidade Visual Geely EX2 MAX -->
+  <header class="card p-4 mb-6 flex flex-col md:flex-row items-center justify-between gap-4">
+    <div class="flex items-center gap-4">
+      <div class="w-28 h-20 rounded-lg overflow-hidden bg-slate-800 border border-slate-600 flex-shrink-0 flex items-center justify-center">
+        <!-- Substitua o src abaixo pelo caminho/URL da imagem do seu Geely EX2 MAX no repositório -->
+        <img id="car-preview" src="geely-ex2-max.png" alt="Geely EX2 MAX" class="w-full h-full object-cover" onerror="this.style.display='none'; document.getElementById('car-fallback').style.display='flex';">
+        <div id="car-fallback" class="hidden text-xs text-center text-sky-400 font-bold p-1">GEELY<br>EX2 MAX</div>
+      </div>
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">Painel do Motorista</span>
+        <h1 class="text-xl md:text-2xl font-bold text-white">Geely EX2 MAX</h1>
+        <p class="text-xs text-slate-400">Registro Diário por Plataforma, Meio de Pagamento e Rota</p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-2 w-full md:w-auto justify-end">
+      <input type="date" id="data-lancamento" class="input-field w-auto text-sm">
+      <button onclick="exportarCSV()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg transition">
+        Exportar CSV
+      </button>
+    </div>
+  </header>
+
+  <!-- Resumo Consolidado do Dia -->
+  <section class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6">
+    <div class="card p-3">
+      <p class="text-xs text-slate-400">Faturamento Bruto</p>
+      <p id="resumo-bruto" class="text-lg font-bold text-emerald-400">R$ 0,00</p>
+    </div>
+    <div class="card p-3">
+      <p class="text-xs text-slate-400">Total Dinheiro</p>
+      <p id="resumo-dinheiro" class="text-lg font-bold text-amber-400">R$ 0,00</p>
+    </div>
+    <div class="card p-3">
+      <p class="text-xs text-slate-400">Total Pix</p>
+      <p id="resumo-pix" class="text-lg font-bold text-sky-400">R$ 0,00</p>
+    </div>
+    <div class="card p-3">
+      <p class="text-xs text-slate-400">Total Cartão / App</p>
+      <p id="resumo-cartao" class="text-lg font-bold text-indigo-400">R$ 0,00</p>
+    </div>
+    <div class="card p-3 col-span-2 md:col-span-1">
+      <p class="text-xs text-slate-400">Saldo Líquido (após Estrada)</p>
+      <p id="resumo-liquido" class="text-lg font-bold text-white">R$ 0,00</p>
+    </div>
+  </section>
+
+  <!-- Formulário em Blocos Individuais -->
+  <form id="form-diario" onsubmit="salvarRegistro(event)">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+      
+      <!-- Bloco 1: Uber -->
+      <div class="card p-4 border-t-4 border-t-slate-200">
+        <h2 class="font-bold text-base mb-3 flex justify-between items-center">
+          <span>Uber</span>
+          <span id="sub-uber" class="text-xs font-mono text-slate-400">R$ 0,00</span>
+        </h2>
+        <div class="space-y-2 text-sm">
+          <div>
+            <label class="text-xs text-slate-400">Dinheiro (R$)</label>
+            <input type="number" step="0.01" min="0" data-plat="uber" data-metodo="dinheiro" class="input-field calc-input" placeholder="0,00">
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Pix (R$)</label>
+            <input type="number" step="0.01" min="0" data-plat="uber" data-metodo="pix" class="input-field calc-input" placeholder="0,00">
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Cartão / Saldo App (R$)</label>
+            <input type="number" step="0.01" min="0" data-plat="uber" data-metodo="cartao" class="input-field calc-input" placeholder="0,00">
+          </div>
+        </div>
+      </div>
+
+      <!-- Bloco 2: 99 -->
+      <div class="card p-4 border-t-4 border-t-amber-400">
+        <h2 class="font-bold text-base mb-3 flex justify-between items-center">
+          <span>99</span>
+          <span id="sub-99" class="text-xs font-mono text-slate-400">R$ 0,00</span>
+        </h2>
+        <div class="space-y-2 text-sm">
+          <div>
+            <label class="text-xs text-slate-400">Dinheiro (R$)</label>
+            <input type="number" step="0.01" min="0" data-plat="99" data-metodo="dinheiro" class="input-field calc-input" placeholder="0,00">
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Pix (R$)</label>
+            <input type="number" step="0.01" min="0" data-plat="99" data-metodo="pix" class="input-field calc-input" placeholder="0,00">
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Cartão / Saldo App (R$)</label>
+            <input type="number" step="0.01" min="0" data-plat="99" data-metodo="cartao" class="input-field calc-input" placeholder="0,00">
+          </div>
+        </div>
+      </div>
+
+      <!-- Bloco 3: inDrive -->
+      <div class="card p-4 border-t-4 border-t-lime-400">
+        <h2 class="font-bold text-base mb-3 flex justify-between items-center">
+          <span>inDrive</span>
+          <span id="sub-indrive" class="text-xs font-mono text-slate-400">R$ 0,00</span>
+        </h2>
+        <div class="space-y-2 text-sm">
+          <div>
+            <label class="text-xs text-slate-400">Dinheiro (R$)</label>
+            <input type="number" step="0.01" min="0" data-plat="indrive" data-metodo="dinheiro" class="input-field calc-input" placeholder="0,00">
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Pix (R$)</label>
+            <input type="number" step="0.01" min="0" data-plat="indrive" data-metodo="pix" class="input-field calc-input" placeholder="0,00">
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Cartão (R$)</label>
+            <input type="number" step="0.01" min="0" data-plat="indrive" data-metodo="cartao" class="input-field calc-input" placeholder="0,00">
+          </div>
+        </div>
+      </div>
+
+      <!-- Bloco 4: Outros / Particular / Valle Mobile -->
+      <div class="card p-4 border-t-4 border-t-sky-400">
+        <h2 class="font-bold text-base mb-3 flex justify-between items-center">
+          <span>Outros / Local</span>
+          <span id="sub-outros" class="text-xs font-mono text-slate-400">R$ 0,00</span>
+        </h2>
+        <div class="space-y-2 text-sm">
+          <div>
+            <label class="text-xs text-slate-400">Dinheiro (R$)</label>
+            <input type="number" step="0.01" min="0" data-plat="outros" data-metodo="dinheiro" class="input-field calc-input" placeholder="0,00">
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Pix (R$)</label>
+            <input type="number" step="0.01" min="0" data-plat="outros" data-metodo="pix" class="input-field calc-input" placeholder="0,00">
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Cartão (R$)</label>
+            <input type="number" step="0.01" min="0" data-plat="outros" data-metodo="cartao" class="input-field calc-input" placeholder="0,00">
+          </div>
+        </div>
+      </div>
+
+      <!-- Bloco 5: Estrada (Receitas e Despesas de Viagem) -->
+      <div class="card p-4 border-t-4 border-t-rose-500 md:col-span-2">
+        <h2 class="font-bold text-base mb-3 flex justify-between items-center">
+          <span>Operação Estrada (Despesas e Receitas de Rota)</span>
+          <span id="sub-estrada" class="text-xs font-mono text-slate-400">Saldo: R$ 0,00</span>
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+          <div class="space-y-2 bg-slate-900/50 p-3 rounded-lg border border-slate-700">
+            <p class="text-xs font-semibold text-emerald-400 uppercase">Entradas Estrada (Lotação/Frete)</p>
             <div>
-                <h1>GEELY EX2 MAX</h1>
-                <p style="font-size: 0.85rem; color: var(--text-muted);">Controle Diário por Plataforma e Meio de Pagamento</p>
+              <label class="text-xs text-slate-400">Dinheiro (R$)</label>
+              <input type="number" step="0.01" min="0" data-plat="estrada_rec" data-metodo="dinheiro" class="input-field calc-input" placeholder="0,00">
             </div>
-            <span>100% Elétrico • Gestão Operacional</span>
-        </div>
-    </div>
+            <div>
+              <label class="text-xs text-slate-400">Pix (R$)</label>
+              <input type="number" step="0.01" min="0" data-plat="estrada_rec" data-metodo="pix" class="input-field calc-input" placeholder="0,00">
+            </div>
+            <div>
+              <label class="text-xs text-slate-400">Cartão (R$)</label>
+              <input type="number" step="0.01" min="0" data-plat="estrada_rec" data-metodo="cartao" class="input-field calc-input" placeholder="0,00">
+            </div>
+          </div>
 
-    <!-- Painel de Resumo Instantâneo -->
-    <div class="summary-grid">
-        <div class="summary-box">
-            <small>Faturamento Bruto</small>
-            <strong class="val-total" id="resBruto">R$ 0,00</strong>
+          <div class="space-y-2 bg-slate-900/50 p-3 rounded-lg border border-slate-700">
+            <p class="text-xs font-semibold text-rose-400 uppercase">Saídas Estrada (Recarga Rápida / Pedágio / Alimentação)</p>
+            <div>
+              <label class="text-xs text-slate-400">Pago em Dinheiro (R$)</label>
+              <input type="number" step="0.01" min="0" data-plat="estrada_desp" data-metodo="dinheiro" class="input-field calc-input" placeholder="0,00">
+            </div>
+            <div>
+              <label class="text-xs text-slate-400">Pago em Pix (R$)</label>
+              <input type="number" step="0.01" min="0" data-plat="estrada_desp" data-metodo="pix" class="input-field calc-input" placeholder="0,00">
+            </div>
+            <div>
+              <label class="text-xs text-slate-400">Pago em Cartão (R$)</label>
+              <input type="number" step="0.01" min="0" data-plat="estrada_desp" data-metodo="cartao" class="input-field calc-input" placeholder="0,00">
+            </div>
+          </div>
         </div>
-        <div class="summary-box">
-            <small>Em Dinheiro (Mão)</small>
-            <strong class="val-cash" id="resDinheiro">R$ 0,00</strong>
-        </div>
-        <div class="summary-box">
-            <small>Digital (Pix + Cartão)</small>
-            <strong class="val-digital" id="resDigital">R$ 0,00</strong>
-        </div>
-        <div class="summary-box">
-            <small>Líquido (- Despesas)</small>
-            <strong class="val-net" id="resLiquido">R$ 0,00</strong>
-        </div>
-    </div>
-
-    <!-- Dados do Turno / Dia -->
-    <div class="meta-bar">
-        <div class="input-group">
-            <label for="dataReg">Data do Registro</label>
-            <input type="date" id="dataReg">
-        </div>
-        <div class="input-group">
-            <label for="kmRodado">KM Rodados no Dia</label>
-            <input type="number" id="kmRodado" placeholder="Ex: 180" step="0.1" oninput="calcularTudo()">
-        </div>
-        <div class="input-group">
-            <label for="despesasDia">Despesas (Recarga/Pedágio/Lanche R$)</label>
-            <input type="number" id="despesasDia" placeholder="0,00" step="0.01" oninput="calcularTudo()">
-        </div>
-    </div>
-
-    <!-- Blocos Individuais por Plataforma -->
-    <h2 class="section-title">Lançamentos por Plataforma</h2>
-    <div class="platforms-grid">
-
-        <!-- UBER -->
-        <div class="platform-card badge-uber">
-            <div class="platform-header">
-                <span class="platform-name">Uber</span>
-                <span class="platform-subtotal" id="sub-uber">R$ 0,00</span>
-            </div>
-            <div class="payment-row">
-                <label>💵 Dinheiro</label>
-                <input type="number" class="val-input" data-plat="uber" data-tipo="dinheiro" placeholder="0,00" step="0.01" oninput="calcularTudo()">
-            </div>
-            <div class="payment-row">
-                <label>💠 Pix</label>
-                <input type="number" class="val-input" data-plat="uber" data-tipo="pix" placeholder="0,00" step="0.01" oninput="calcularTudo()">
-            </div>
-            <div class="payment-row">
-                <label>💳 Cartão/App</label>
-                <input type="number" class="val-input" data-plat="uber" data-tipo="cartao" placeholder="0,00" step="0.01" oninput="calcularTudo()">
-            </div>
-        </div>
-
-        <!-- 99 -->
-        <div class="platform-card badge-99">
-            <div class="platform-header">
-                <span class="platform-name">99</span>
-                <span class="platform-subtotal" id="sub-99">R$ 0,00</span>
-            </div>
-            <div class="payment-row">
-                <label>💵 Dinheiro</label>
-                <input type="number" class="val-input" data-plat="99" data-tipo="dinheiro" placeholder="0,00" step="0.01" oninput="calcularTudo()">
-            </div>
-            <div class="payment-row">
-                <label>💠 Pix</label>
-                <input type="number" class="val-input" data-plat="99" data-tipo="pix" placeholder="0,00" step="0.01" oninput="calcularTudo()">
-            </div>
-            <div class="payment-row">
-                <label>💳 Cartão/App</label>
-                <input type="number" class="val-input" data-plat="99" data-tipo="cartao" placeholder="0,00" step="0.01" oninput="calcularTudo()">
-            </div>
-        </div>
-
-        <!-- ESTRADA / VIAGENS PARTICULARES -->
-        <div class="platform-card badge-estrada">
-            <div class="platform-header">
-                <span class="platform-name">Estrada / Viagem</span>
-                <span class="platform-subtotal" id="sub-estrada">R$ 0,00</span>
-            </div>
-            <div class="payment-row">
-                <label>💵 Dinheiro</label>
-                <input type="number" class="val-input" data-plat="estrada" data-tipo="dinheiro" placeholder="0,00" step="0.01" oninput="calcularTudo()">
-            </div>
-            <div class="payment-row">
-                <label>💠 Pix</label>
-                <input type="number" class="val-input" data-plat="estrada" data-tipo="pix" placeholder="0,00" step="0.01" oninput="calcularTudo()">
-            </div>
-            <div class="payment-row">
-                <label>💳 Cartão</label>
-                <input type="number" class="val-input" data-plat="estrada" data-tipo="cartao" placeholder="0,00" step="0.01" oninput="calcularTudo()">
-            </div>
-        </div>
-
-        <!-- INDRIVE -->
-        <div class="platform-card badge-indrive">
-            <div class="platform-header">
-                <span class="platform-name">inDrive</span>
-                <span class="platform-subtotal" id="sub-indrive">R$ 0,00</span>
-            </div>
-            <div class="payment-row">
-                <label>💵 Dinheiro</label>
-                <input type="number" class="val-input" data-plat="indrive" data-tipo="dinheiro" placeholder="0,00" step="0.01" oninput="calcularTudo()">
-            </div>
-            <div class="payment-row">
-                <label>💠 Pix</label>
-                <input type="number" class="val-input" data-plat="indrive" data-tipo="pix" placeholder="0,00" step="0.01" oninput="calcularTudo()">
-            </div>
-            <div class="payment-row">
-                <label>💳 Cartão</label>
-                <input type="number" class="val-input" data-plat="indrive" data-tipo="cartao" placeholder="0,00" step="0.01" oninput="calcularTudo()">
-            </div>
-        </div>
-
-        <!-- OUTROS (VALLE MOBILE / LOCAL) -->
-        <div class="platform-card badge-outros">
-            <div class="platform-header">
-                <span class="platform-name">Outros / Local</span>
-                <span class="platform-subtotal" id="sub-outros">R$ 0,00</span>
-            </div>
-            <div class="payment-row">
-                <label>💵 Dinheiro</label>
-                <input type="number" class="val-input" data-plat="outros" data-tipo="dinheiro" placeholder="0,00" step="0.01" oninput="calcularTudo()">
-            </div>
-            <div class="payment-row">
-                <label>💠 Pix</label>
-                <input type="number" class="val-input" data-plat="outros" data-tipo="pix" placeholder="0,00" step="0.01" oninput="calcularTudo()">
-            </div>
-            <div class="payment-row">
-                <label>💳 Cartão</label>
-                <input type="number" class="val-input" data-plat="outros" data-tipo="cartao" placeholder="0,00" step="0.01" oninput="calcularTudo()">
-            </div>
-        </div>
+      </div>
 
     </div>
 
-    <!-- Botões de Ação -->
-    <div class="actions">
-        <button class="btn-save" onclick="salvarRegistro()">Salvar Lançamento do Dia</button>
-        <button class="btn-export" onclick="exportarCSV()">Baixar Planilha (CSV)</button>
-        <button class="btn-clear" onclick="limparCampos()">Limpar Campos</button>
+    <!-- Rodapé de Ação -->
+    <div class="card p-4 mb-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3 w-full sm:w-auto">
+        <label class="text-xs text-slate-400 whitespace-nowrap">KM Rodados no Dia:</label>
+        <input type="number" step="0.1" min="0" id="km-rodados" class="input-field w-32" placeholder="Ex: 185">
+      </div>
+      <div class="flex gap-3 w-full sm:w-auto justify-end">
+        <button type="button" onclick="limparFormulario()" class="px-4 py-2 rounded-lg border border-slate-600 text-slate-300 hover:bg-slate-800 text-sm">
+          Limpar Campos
+        </button>
+        <button type="submit" class="px-6 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition">
+          Salvar Fechamento Diário
+        </button>
+      </div>
     </div>
+  </form>
 
-    <!-- Tabela de Histórico -->
-    <h2 class="section-title">Histórico Salvo (GEELY EX2 MAX)</h2>
-    <div class="history-card">
-        <table>
-            <thead>
-                <tr>
-                    <th>Data</th>
-                    <th>Uber</th>
-                    <th>99</th>
-                    <th>Estrada</th>
-                    <th>inDrive/Outros</th>
-                    <th>Dinheiro</th>
-                    <th>Pix/Cartão</th>
-                    <th>Líquido</th>
-                    <th>R$/KM</th>
-                    <th>Ação</th>
-                </tr>
-            </thead>
-            <tbody id="tabelaHistorico"></tbody>
-        </table>
+  <!-- Histórico Consolidado -->
+  <section class="card p-4">
+    <h3 class="font-bold text-base mb-3">Histórico de Fechamentos (Geely EX2 MAX)</h3>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs">
+        <thead class="border-b border-slate-700 text-slate-400">
+          <tr>
+            <th class="py-2 px-2">Data</th>
+            <th class="py-2 px-2">KM</th>
+            <th class="py-2 px-2">Dinheiro</th>
+            <th class="py-2 px-2">Pix</th>
+            <th class="py-2 px-2">Cartão</th>
+            <th class="py-2 px-2">Bruto Total</th>
+            <th class="py-2 px-2">Desp. Estrada</th>
+            <th class="py-2 px-2">Líquido</th>
+            <th class="py-2 px-2">R$/KM</th>
+            <th class="py-2 px-2 text-right">Ação</th>
+          </tr>
+        </thead>
+        <tbody id="tabela-historico" class="divide-y divide-slate-800"></tbody>
+      </table>
     </div>
+  </section>
 
-    <script>
-        const STORAGE_KEY = 'geely_ex2_max_registros_v2';
+  <script>
+    const STORAGE_KEY = 'geely_ex2_max_registros_v1';
+    const fmt = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
-        // Define a data de hoje por padrão
-        document.getElementById('dataReg').valueAsDate = new Date();
+    document.getElementById('data-lancamento').valueAsDate = new Date();
 
-        function formatarMoeda(valor) {
-            return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    function calcularTotais() {
+      const inputs = document.querySelectorAll('.calc-input');
+      const totaisPlat = { uber: 0, '99': 0, indrive: 0, outros: 0, estrada_rec: 0, estrada_desp: 0 };
+      const totaisMetodo = { dinheiro: 0, pix: 0, cartao: 0 };
+
+      inputs.forEach(inp => {
+        const val = parseFloat(inp.value) || 0;
+        const plat = inp.dataset.plat;
+        const metodo = inp.dataset.metodo;
+
+        totaisPlat[plat] += val;
+        if (plat !== 'estrada_desp') {
+          totaisMetodo[metodo] += val;
         }
+      });
 
-        function obterDadosAtuais() {
-            const plataformas = ['uber', '99', 'estrada', 'indrive', 'outros'];
-            const resumo = {
-                uber: { dinheiro: 0, pix: 0, cartao: 0, total: 0 },
-                99: { dinheiro: 0, pix: 0, cartao: 0, total: 0 },
-                estrada: { dinheiro: 0, pix: 0, cartao: 0, total: 0 },
-                indrive: { dinheiro: 0, pix: 0, cartao: 0, total: 0 },
-                outros: { dinheiro: 0, pix: 0, cartao: 0, total: 0 },
-                totalDinheiro: 0,
-                totalPix: 0,
-                totalCartao: 0,
-                totalBruto: 0
-            };
+      document.getElementById('sub-uber').textContent = fmt(totaisPlat.uber);
+      document.getElementById('sub-99').textContent = fmt(totaisPlat['99']);
+      document.getElementById('sub-indrive').textContent = fmt(totaisPlat.indrive);
+      document.getElementById('sub-outros').textContent = fmt(totaisPlat.outros);
+      
+      const saldoEstrada = totaisPlat.estrada_rec - totaisPlat.estrada_desp;
+      document.getElementById('sub-estrada').textContent = `Saldo: ${fmt(saldoEstrada)}`;
 
-            document.querySelectorAll('.val-input').forEach(input => {
-                const plat = input.dataset.plat;
-                const tipo = input.dataset.tipo;
-                const val = parseFloat(input.value) || 0;
+      const bruto = totaisMetodo.dinheiro + totaisMetodo.pix + totaisMetodo.cartao;
+      const liquido = bruto - totaisPlat.estrada_desp;
 
-                resumo[plat][tipo] += val;
-                resumo[plat].total += val;
+      document.getElementById('resumo-bruto').textContent = fmt(bruto);
+      document.getElementById('resumo-dinheiro').textContent = fmt(totaisMetodo.dinheiro);
+      document.getElementById('resumo-pix').textContent = fmt(totaisMetodo.pix);
+      document.getElementById('resumo-cartao').textContent = fmt(totaisMetodo.cartao);
+      document.getElementById('resumo-liquido').textContent = fmt(liquido);
 
-                if (tipo === 'dinheiro') resumo.totalDinheiro += val;
-                if (tipo === 'pix') resumo.totalPix += val;
-                if (tipo === 'cartao') resumo.totalCartao += val;
-                resumo.totalBruto += val;
-            });
+      return { totaisPlat, totaisMetodo, bruto, liquido };
+    }
 
-            const despesas = parseFloat(document.getElementById('despesasDia').value) || 0;
-            const km = parseFloat(document.getElementById('kmRodado').value) || 0;
-            resumo.despesas = despesas;
-            resumo.km = km;
-            resumo.totalLiquido = resumo.totalBruto - despesas;
-            resumo.valorPorKm = km > 0 ? (resumo.totalBruto / km) : 0;
+    document.querySelectorAll('.calc-input').forEach(inp => {
+      inp.addEventListener('input', calcularTotais);
+    });
 
-            return resumo;
-        }
+    function salvarRegistro(e) {
+      e.preventDefault();
+      const data = document.getElementById('data-lancamento').value;
+      const km = parseFloat(document.getElementById('km-rodados').value) || 0;
+      const { totaisPlat, totaisMetodo, bruto, liquido } = calcularTotais();
 
-        function calcularTudo() {
-            const dados = obterDadosAtuais();
+      if (!data) return alert('Selecione a data do lançamento.');
 
-            // Atualiza subtotais dos cards
-            ['uber', '99', 'estrada', 'indrive', 'outros'].forEach(plat => {
-                document.getElementById(`sub-${plat}`).innerText = formatarMoeda(dados[plat].total);
-            });
+      const registros = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      const idxExistente = registros.findIndex(r => r.data === data);
 
-            // Atualiza painel superior
-            document.getElementById('resBruto').innerText = formatarMoeda(dados.totalBruto);
-            document.getElementById('resDinheiro').innerText = formatarMoeda(dados.totalDinheiro);
-            document.getElementById('resDigital').innerText = formatarMoeda(dados.totalPix + dados.totalCartao);
-            document.getElementById('resLiquido').innerText = formatarMoeda(dados.totalLiquido);
-        }
+      const novoRegistro = {
+        data,
+        km,
+        plataformas: totaisPlat,
+        metodos: totaisMetodo,
+        bruto,
+        despesaEstrada: totaisPlat.estrada_desp,
+        liquido
+      };
 
-        function salvarRegistro() {
-            const data = document.getElementById('dataReg').value;
-            if (!data) {
-                alert('Por favor, selecione a data do lançamento.');
-                return;
-            }
+      if (idxExistente >= 0) {
+        if (!confirm(`Já existe um fechamento para ${data}. Deseja sobrescrever?`)) return;
+        registros[idxExistente] = novoRegistro;
+      } else {
+        registros.push(novoRegistro);
+      }
 
-            const dados = obterDadosAtuais();
-            if (dados.totalBruto === 0 && dados.despesas === 0) {
-                alert('Insira pelo menos um valor antes de salvar.');
-                return;
-            }
+      registros.sort((a, b) => b.data.localeCompare(a.data));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(registros));
+      renderizarTabela();
+      limparFormulario();
+    }
 
-            const historico = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-            historico.unshift({
-                id: Date.now(),
-                data,
-                ...dados
-            });
+    function limparFormulario() {
+      document.querySelectorAll('.calc-input').forEach(i => i.value = '');
+      document.getElementById('km-rodados').value = '';
+      calcularTotais();
+    }
 
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(historico));
-            renderizarHistorico();
-            limparCampos();
-            alert('Lançamento salvo com sucesso na planilha do GEELY EX2 MAX!');
-        }
+    function excluirRegistro(data) {
+      if (!confirm(`Excluir o registro do dia ${data}?`)) return;
+      const registros = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]').filter(r => r.data !== data);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(registros));
+      renderizarTabela();
+    }
 
-        function limparCampos() {
-            document.querySelectorAll('.val-input').forEach(i => i.value = '');
-            document.getElementById('kmRodado').value = '';
-            document.getElementById('despesasDia').value = '';
-            calcularTudo();
-        }
+    function renderizarTabela() {
+      const tbody = document.getElementById('tabela-historico');
+      const registros = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
 
-        function excluirRegistro(id) {
-            if (!confirm('Deseja excluir este lançamento?')) return;
-            let historico = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-            historico = historico.filter(item => item.id !== id);
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(historico));
-            renderizarHistorico();
-        }
+      tbody.innerHTML = registros.map(r => {
+        const rPorKm = r.km > 0 ? fmt(r.liquido / r.km) : '-';
+        return `
+          <tr class="hover:bg-slate-800/50">
+            <td class="py-2 px-2 font-mono">${r.data}</td>
+            <td class="py-2 px-2">${r.km} km</td>
+            <td class="py-2 px-2 text-amber-400">${fmt(r.metodos.dinheiro)}</td>
+            <td class="py-2 px-2 text-sky-400">${fmt(r.metodos.pix)}</td>
+            <td class="py-2 px-2 text-indigo-400">${fmt(r.metodos.cartao)}</td>
+            <td class="py-2 px-2 text-emerald-400 font-semibold">${fmt(r.bruto)}</td>
+            <td class="py-2 px-2 text-rose-400">${fmt(r.despesaEstrada)}</td>
+            <td class="py-2 px-2 font-bold text-white">${fmt(r.liquido)}</td>
+            <td class="py-2 px-2 font-mono text-slate-300">${rPorKm}</td>
+            <td class="py-2 px-2 text-right">
+              <button onclick="excluirRegistro('${r.data}')" class="text-rose-400 hover:underline">Excluir</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
 
-        function renderizarHistorico() {
-            const historico = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-            const tbody = document.getElementById('tabelaHistorico');
-            tbody.innerHTML = '';
+    function exportarCSV() {
+      const registros = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      if (!registros.length) return alert('Nenhum dado salvo para exportar.');
 
-            historico.forEach(item => {
-                const tr = document.createElement('tr');
-                const outrosTotal = (item.indrive?.total || 0) + (item.outros?.total || 0);
-                const digitalTotal = (item.totalPix || 0) + (item.totalCartao || 0);
-                const dataFormatada = item.data.split('-').reverse().join('/');
+      const cabecalho = ['Data', 'KM', 'Uber', '99', 'inDrive', 'Outros', 'Estrada_Receita', 'Estrada_Despesa', 'Dinheiro', 'Pix', 'Cartao', 'Bruto', 'Liquido'];
+      const linhas = registros.map(r => [
+        r.data,
+        r.km,
+        r.plataformas.uber.toFixed(2),
+        r.plataformas['99'].toFixed(2),
+        r.plataformas.indrive.toFixed(2),
+        r.plataformas.outros.toFixed(2),
+        r.plataformas.estrada_rec.toFixed(2),
+        r.plataformas.estrada_desp.toFixed(2),
+        r.metodos.dinheiro.toFixed(2),
+        r.metodos.pix.toFixed(2),
+        r.metodos.cartao.toFixed(2),
+        r.bruto.toFixed(2),
+        r.liquido.toFixed(2)
+      ].join(';'));
 
-                tr.innerHTML = `
-                    <td>${dataFormatada}</td>
-                    <td>${formatarMoeda(item.uber.total)}</td>
-                    <td>${formatarMoeda(item['99'].total)}</td>
-                    <td>${formatarMoeda(item.estrada.total)}</td>
-                    <td>${formatarMoeda(outrosTotal)}</td>
-                    <td style="color: var(--accent-green);">${formatarMoeda(item.totalDinheiro)}</td>
-                    <td style="color: var(--accent-purple);">${formatarMoeda(digitalTotal)}</td>
-                    <td style="font-weight:bold; color: var(--accent-amber);">${formatarMoeda(item.totalLiquido)}</td>
-                    <td>${item.km > 0 ? formatarMoeda(item.valorPorKm) : '-'}</td>
-                    <td><button class="btn-del" onclick="excluirRegistro(${item.id})">Excluir</button></td>
-                `;
-                tbody.appendChild(tr);
-            });
-        }
+      const blob = new Blob(["\uFEFF" + [cabecalho.join(';'), ...linhas].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Geely_EX2_MAX_Controle_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+    }
 
-        function exportarCSV() {
-            const historico = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-            if (historico.length === 0) {
-                alert('Nenhum registro salvo para exportar.');
-                return;
-            }
-
-            let csv = 'Data;Uber_Dinheiro;Uber_Pix;Uber_Cartao;99_Dinheiro;99_Pix;99_Cartao;Estrada_Dinheiro;Estrada_Pix;Estrada_Cartao;inDrive_Total;Outros_Total;Total_Dinheiro;Total_Pix;Total_Cartao;Despesas;Liquido;KM\n';
-
-            historico.forEach(r => {
-                csv += [
-                    r.data,
-                    r.uber.dinheiro, r.uber.pix, r.uber.cartao,
-                    r['99'].dinheiro, r['99'].pix, r['99'].cartao,
-                    r.estrada.dinheiro, r.estrada.pix, r.estrada.cartao,
-                    r.indrive.total, r.outros.total,
-                    r.totalDinheiro, r.totalPix, r.totalCartao,
-                    r.despesas, r.totalLiquido, r.km
-                ].map(v => typeof v === 'number' ? v.toFixed(2).replace('.', ',') : v).join(';') + '\n';
-            });
-
-            const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `GEELY_EX2_MAX_Controle_${new Date().toISOString().slice(0,10)}.csv`;
-            a.click();
-        }
-
-        renderizarHistorico();
-    </script>
+    renderizarTabela();
+  </script>
 </body>
 </html>
