@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Geely EX2 MAX — Painel Financeiro e Operacional Completo</title>
+  <title>GEELY EX2 MAX — Painel Financeiro e Operacional</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -20,7 +20,13 @@
     }
 
     * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; line-height: 1.45; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px 14px 82px 14px;
+      line-height: 1.45;
+    }
     .container { max-width: 1220px; margin: 0 auto; }
 
     /* Cabeçalho */
@@ -41,13 +47,13 @@
     .header-info p { margin: 0; color: var(--muted); font-size: 0.92rem; }
     .vehicle-banner {
       width: 260px; max-width: 100%; border-radius: 12px; overflow: hidden;
-      border: 2px solid var(--primary); background: #e2e8f0; text-align: center;
+      border: 2px solid var(--primary); background: #0f172a; text-align: center;
     }
     .vehicle-banner img { width: 100%; height: 135px; object-fit: cover; display: block; }
-    .vehicle-badge { background: #0f172a; color: #fff; font-size: 0.72rem; font-weight: 700; padding: 4px 8px; letter-spacing: 0.8px; }
+    .vehicle-badge { background: #0f172a; color: #38bdf8; font-size: 0.75rem; font-weight: 700; padding: 6px 8px; letter-spacing: 0.8px; }
 
-    /* Navegação por Abas */
-    .tabs {
+    /* Navegação Superior e Inferior Sincronizadas */
+    .tabs-top {
       display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px;
       background: var(--surface); padding: 8px; border-radius: 12px; border: 1px solid var(--border);
     }
@@ -58,6 +64,18 @@
     }
     .tab-btn:hover { color: var(--text); background: var(--surface-2); }
     .tab-btn.active { background: var(--primary); color: #082f49; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: #0b1120; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; padding: 8px 4px; z-index: 999;
+    }
+    .bottom-btn {
+      background: transparent; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 0.75rem; font-weight: 700; cursor: pointer; padding: 4px 10px; border-radius: 8px;
+    }
+    .bottom-btn.active { color: var(--primary); background: rgba(56, 189, 248, 0.12); }
 
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
@@ -77,7 +95,7 @@
     .card h2 { margin-top: 0; font-size: 1.15rem; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 16px; color: var(--primary); }
     .card h3 { margin-top: 0; font-size: 1rem; color: var(--text); }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
 
@@ -119,7 +137,7 @@
     th, td { padding: 9px 8px; text-align: left; border-bottom: 1px solid var(--border); }
     th { color: var(--muted); font-weight: 600; background: #0f172a; position: sticky; top: 0; }
 
-    /* Badges de status */
+    /* Badges */
     .badge { padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; display: inline-block; }
     .bg-green { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid #22c55e; }
     .bg-yellow { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #f59e0b; }
@@ -148,13 +166,13 @@
     </div>
   </div>
 
-  <!-- Navegação -->
-  <div class="tabs">
-    <button class="tab-btn active" onclick="abrirAba('abaDashboard', this)">1. Dashboard & Simulador</button>
-    <button class="tab-btn" onclick="abrirAba('abaDiario', this)">2. Diário Operacional</button>
-    <button class="tab-btn" onclick="abrirAba('abaViagens', this)">3. Viagens (Estrada)</button>
-    <button class="tab-btn" onclick="abrirAba('abaAmortizacao', this)">4. Amortização (Frente/Trás)</button>
-    <button class="tab-btn" onclick="abrirAba('abaPracas', this)">5. Análise Praças & 4 Potes</button>
+  <!-- Navegação Superior -->
+  <div class="tabs-top">
+    <button type="button" class="tab-btn active" data-tab="abaDashboard">1. Painel & Simulador</button>
+    <button type="button" class="tab-btn" data-tab="abaDiario">2. Diário Operacional</button>
+    <button type="button" class="tab-btn" data-tab="abaViagens">3. Viagens (Estrada)</button>
+    <button type="button" class="tab-btn" data-tab="abaAmortizacao">4. Amortizar (Frente/Trás)</button>
+    <button type="button" class="tab-btn" data-tab="abaPracas">5. Praças & 4 Potes</button>
   </div>
 
   <!-- ==================== ABA 1: DASHBOARD ==================== -->
@@ -187,55 +205,55 @@
     </div>
 
     <div class="grid-2">
-      <!-- Configurações do Contrato e Custos -->
+      <!-- Configurações -->
       <div class="card">
         <h2>Configurações do Contrato & Custos Fixos</h2>
         <div class="grid-2">
           <div class="field">
             <label>Valor da Parcela Mensal (R$)</label>
-            <input type="number" step="0.01" id="cfgParcela" onchange="salvarConfig()" />
+            <input type="number" step="0.01" id="cfgParcela" />
           </div>
           <div class="field">
             <label>Prazo Total (Meses: 60 ou 78)</label>
-            <input type="number" id="cfgPrazo" onchange="regerarParcelasSeMudarPrazo()" />
+            <input type="number" id="cfgPrazo" />
           </div>
           <div class="field">
             <label>Taxa de Juros Mensal (%)</label>
-            <input type="number" step="0.01" id="cfgJuros" onchange="salvarConfig()" />
+            <input type="number" step="0.01" id="cfgJuros" />
           </div>
           <div class="field">
             <label>Data da 1ª Parcela</label>
-            <input type="date" id="cfgData1" onchange="regerarParcelasSeMudarPrazo()" />
+            <input type="date" id="cfgData1" />
           </div>
           <div class="field">
             <label>Seguro App (R$/mês)</label>
-            <input type="number" step="0.01" id="cfgSeguro" onchange="salvarConfig()" />
+            <input type="number" step="0.01" id="cfgSeguro" />
           </div>
           <div class="field">
             <label>Reserva Manut./Pneus Fixa (R$/mês)</label>
-            <input type="number" step="0.01" id="cfgReservaFixa" onchange="salvarConfig()" />
+            <input type="number" step="0.01" id="cfgReservaFixa" />
           </div>
           <div class="field">
             <label>Provisão EV Variável (R$/km)</label>
-            <input type="number" step="0.01" id="cfgProvKm" onchange="salvarConfig()" />
+            <input type="number" step="0.01" id="cfgProvKm" />
           </div>
           <div class="field">
             <label>Dias de Trabalho / Mês</label>
-            <input type="number" id="cfgDiasMes" onchange="salvarConfig()" />
+            <input type="number" id="cfgDiasMes" />
           </div>
           <div class="field">
             <label>Meta Mensal de Amortização (R$)</label>
-            <input type="number" step="0.01" id="cfgMetaAmort" onchange="salvarConfig()" />
+            <input type="number" step="0.01" id="cfgMetaAmort" />
           </div>
           <div class="field">
             <label>Recargas Base / Solar (R$/mês)</label>
-            <input type="number" step="0.01" id="cfgSolar" onchange="salvarConfig()" />
+            <input type="number" step="0.01" id="cfgSolar" />
           </div>
         </div>
-        <button class="action btn-save" style="width:100%; margin-top:8px;" onclick="salvarConfig()">Aplicar & Recalcular Tudo</button>
+        <button type="button" class="action btn-save" style="width:100%; margin-top:8px;" id="btnSalvarCfg">Aplicar & Recalcular Tudo</button>
       </div>
 
-      <!-- Progresso e Simulador de Meta -->
+      <!-- Progresso e Simulador -->
       <div>
         <div class="card">
           <h2>Progresso da Quitação</h2>
@@ -253,7 +271,7 @@
           <h3 style="color:#e9d5ff; margin-bottom:10px;">Simulador de Quitação Antecipada (Do Fim p/ Frente)</h3>
           <div class="field">
             <label style="color:#d8b4fe;">Quantas parcelas do FIM você quer simular antecipar?</label>
-            <input type="number" min="0" id="simQtd" value="6" oninput="atualizarSimulador()" />
+            <input type="number" min="0" id="simQtd" value="6" />
           </div>
           <div style="font-size:0.92rem; line-height:1.7; color:#f3e8ff;">
             <div>Nova última parcela: <strong id="simNovaUltima">-</strong></div>
@@ -265,7 +283,7 @@
       </div>
     </div>
 
-    <!-- Conciliação por Meio de Recebimento -->
+    <!-- Conciliação -->
     <div class="card">
       <h2>Conciliação de Caixa Acumulada (Todos os Lançamentos)</h2>
       <div class="grid-4">
@@ -305,26 +323,26 @@
         </div>
         <div class="field">
           <label>Qtd. de Corridas</label>
-          <input type="number" id="dCorridas" placeholder="0" oninput="atualizarPreviaDiario()" />
+          <input type="number" id="dCorridas" placeholder="0" />
         </div>
       </div>
 
       <div class="grid-4">
         <div class="field">
           <label>KM Inicial (Odômetro)</label>
-          <input type="number" step="0.1" id="dKmIni" placeholder="0" oninput="calcularKmOdometro()" />
+          <input type="number" step="0.1" id="dKmIni" placeholder="0" />
         </div>
         <div class="field">
           <label>KM Final (Odômetro)</label>
-          <input type="number" step="0.1" id="dKmFim" placeholder="0" oninput="calcularKmOdometro()" />
+          <input type="number" step="0.1" id="dKmFim" placeholder="0" />
         </div>
         <div class="field">
           <label>KM Rodados no Dia</label>
-          <input type="number" step="0.1" id="dKmTotal" placeholder="0" oninput="atualizarPreviaDiario()" />
+          <input type="number" step="0.1" id="dKmTotal" placeholder="0" />
         </div>
         <div class="field">
           <label>Horas Trabalhadas</label>
-          <input type="number" step="0.1" id="dHoras" placeholder="Ex: 8.5" oninput="atualizarPreviaDiario()" />
+          <input type="number" step="0.1" id="dHoras" placeholder="Ex: 8.5" />
         </div>
       </div>
 
@@ -332,45 +350,45 @@
       <div class="grid-4" style="margin-top:10px; margin-bottom:14px;">
         <div class="plat-box">
           <div class="plat-header"><span class="tag tag-uber">UBER</span><span id="subUber">R$ 0,00</span></div>
-          <div class="field"><label>Dinheiro (R$)</label><input type="number" step="0.01" id="u_din" placeholder="0,00" oninput="atualizarPreviaDiario()" /></div>
-          <div class="field"><label>Pix (R$)</label><input type="number" step="0.01" id="u_pix" placeholder="0,00" oninput="atualizarPreviaDiario()" /></div>
-          <div class="field"><label>Cartão / App (R$)</label><input type="number" step="0.01" id="u_car" placeholder="0,00" oninput="atualizarPreviaDiario()" /></div>
+          <div class="field"><label>Dinheiro (R$)</label><input type="number" step="0.01" id="u_din" placeholder="0,00" /></div>
+          <div class="field"><label>Pix (R$)</label><input type="number" step="0.01" id="u_pix" placeholder="0,00" /></div>
+          <div class="field"><label>Cartão / App (R$)</label><input type="number" step="0.01" id="u_car" placeholder="0,00" /></div>
         </div>
 
         <div class="plat-box">
           <div class="plat-header"><span class="tag tag-99">99 POP / PLUS</span><span id="sub99">R$ 0,00</span></div>
-          <div class="field"><label>Dinheiro (R$)</label><input type="number" step="0.01" id="n_din" placeholder="0,00" oninput="atualizarPreviaDiario()" /></div>
-          <div class="field"><label>Pix (R$)</label><input type="number" step="0.01" id="n_pix" placeholder="0,00" oninput="atualizarPreviaDiario()" /></div>
-          <div class="field"><label>Cartão / App (R$)</label><input type="number" step="0.01" id="n_car" placeholder="0,00" oninput="atualizarPreviaDiario()" /></div>
+          <div class="field"><label>Dinheiro (R$)</label><input type="number" step="0.01" id="n_din" placeholder="0,00" /></div>
+          <div class="field"><label>Pix (R$)</label><input type="number" step="0.01" id="n_pix" placeholder="0,00" /></div>
+          <div class="field"><label>Cartão / App (R$)</label><input type="number" step="0.01" id="n_car" placeholder="0,00" /></div>
         </div>
 
         <div class="plat-box">
           <div class="plat-header"><span class="tag tag-estrada">ESTRADA</span><span id="subEst">R$ 0,00</span></div>
-          <div class="field"><label>Dinheiro (R$)</label><input type="number" step="0.01" id="e_din" placeholder="0,00" oninput="atualizarPreviaDiario()" /></div>
-          <div class="field"><label>Pix (R$)</label><input type="number" step="0.01" id="e_pix" placeholder="0,00" oninput="atualizarPreviaDiario()" /></div>
-          <div class="field"><label>Cartão (R$)</label><input type="number" step="0.01" id="e_car" placeholder="0,00" oninput="atualizarPreviaDiario()" /></div>
+          <div class="field"><label>Dinheiro (R$)</label><input type="number" step="0.01" id="e_din" placeholder="0,00" /></div>
+          <div class="field"><label>Pix (R$)</label><input type="number" step="0.01" id="e_pix" placeholder="0,00" /></div>
+          <div class="field"><label>Cartão (R$)</label><input type="number" step="0.01" id="e_car" placeholder="0,00" /></div>
         </div>
 
         <div class="plat-box">
           <div class="plat-header"><span class="tag tag-outros">OUTROS APPS</span><span id="subOut">R$ 0,00</span></div>
-          <div class="field"><label>Dinheiro (R$)</label><input type="number" step="0.01" id="o_din" placeholder="0,00" oninput="atualizarPreviaDiario()" /></div>
-          <div class="field"><label>Pix (R$)</label><input type="number" step="0.01" id="o_pix" placeholder="0,00" oninput="atualizarPreviaDiario()" /></div>
-          <div class="field"><label>Cartão / App (R$)</label><input type="number" step="0.01" id="o_car" placeholder="0,00" oninput="atualizarPreviaDiario()" /></div>
+          <div class="field"><label>Dinheiro (R$)</label><input type="number" step="0.01" id="o_din" placeholder="0,00" /></div>
+          <div class="field"><label>Pix (R$)</label><input type="number" step="0.01" id="o_pix" placeholder="0,00" /></div>
+          <div class="field"><label>Cartão / App (R$)</label><input type="number" step="0.01" id="o_car" placeholder="0,00" /></div>
         </div>
       </div>
 
       <div class="grid-4">
         <div class="field">
           <label>Taxas Retidas Apps (R$)</label>
-          <input type="number" step="0.01" id="dTaxas" placeholder="0,00" oninput="atualizarPreviaDiario()" />
+          <input type="number" step="0.01" id="dTaxas" placeholder="0,00" />
         </div>
         <div class="field">
           <label>Recarga Elétrica (R$)</label>
-          <input type="number" step="0.01" id="dRecarga" placeholder="0,00" oninput="atualizarPreviaDiario()" />
+          <input type="number" step="0.01" id="dRecarga" placeholder="0,00" />
         </div>
         <div class="field">
           <label>Gastos Pista (Alim./Pedágio/Lavagem)</label>
-          <input type="number" step="0.01" id="dGastos" placeholder="0,00" oninput="atualizarPreviaDiario()" />
+          <input type="number" step="0.01" id="dGastos" placeholder="0,00" />
         </div>
         <div class="field">
           <label>Observação</label>
@@ -386,9 +404,9 @@
       </div>
 
       <div class="btn-row">
-        <button class="action btn-save" onclick="salvarDiario()">Salvar Dia Operacional</button>
-        <button class="action btn-export" onclick="exportarCSV()">Exportar Excel (CSV)</button>
-        <button class="action btn-clear" onclick="limparDiario()">Limpar Campos</button>
+        <button type="button" class="action btn-save" id="btnSalvarDiario">Salvar Dia Operacional</button>
+        <button type="button" class="action btn-export" id="btnExportarCSV">Exportar Excel (CSV)</button>
+        <button type="button" class="action btn-clear" id="btnLimparDiario">Limpar Campos</button>
       </div>
     </div>
 
@@ -423,19 +441,19 @@
       <div class="grid-4">
         <div class="field"><label>Data da Viagem</label><input type="date" id="vData" /></div>
         <div class="field"><label>Destino / Rota</label><input type="text" id="vRota" placeholder="Ex: Remanso -> Petrolina" /></div>
-        <div class="field"><label>KM Total da Viagem</label><input type="number" step="0.1" id="vKm" placeholder="0" oninput="atualizarPreviaViagem()" /></div>
-        <div class="field"><label>kWh Recarregados</label><input type="number" step="0.1" id="vKwh" placeholder="Ex: 35" oninput="atualizarPreviaViagem()" /></div>
+        <div class="field"><label>KM Total da Viagem</label><input type="number" step="0.1" id="vKm" placeholder="0" /></div>
+        <div class="field"><label>kWh Recarregados</label><input type="number" step="0.1" id="vKwh" placeholder="Ex: 35" /></div>
       </div>
       <div class="grid-4">
-        <div class="field"><label>Recebido em Dinheiro (R$)</label><input type="number" step="0.01" id="vDin" placeholder="0,00" oninput="atualizarPreviaViagem()" /></div>
-        <div class="field"><label>Recebido em Pix (R$)</label><input type="number" step="0.01" id="vPix" placeholder="0,00" oninput="atualizarPreviaViagem()" /></div>
-        <div class="field"><label>Recebido em Cartão/App (R$)</label><input type="number" step="0.01" id="vCar" placeholder="0,00" oninput="atualizarPreviaViagem()" /></div>
-        <div class="field"><label>Taxas / Comissão (R$)</label><input type="number" step="0.01" id="vTaxas" placeholder="0,00" oninput="atualizarPreviaViagem()" /></div>
+        <div class="field"><label>Recebido em Dinheiro (R$)</label><input type="number" step="0.01" id="vDin" placeholder="0,00" /></div>
+        <div class="field"><label>Recebido em Pix (R$)</label><input type="number" step="0.01" id="vPix" placeholder="0,00" /></div>
+        <div class="field"><label>Recebido em Cartão/App (R$)</label><input type="number" step="0.01" id="vCar" placeholder="0,00" /></div>
+        <div class="field"><label>Taxas / Comissão (R$)</label><input type="number" step="0.01" id="vTaxas" placeholder="0,00" /></div>
       </div>
       <div class="grid-3">
-        <div class="field"><label>Custo Recarga Eletroposto (R$)</label><input type="number" step="0.01" id="vRecarga" placeholder="0,00" oninput="atualizarPreviaViagem()" /></div>
-        <div class="field"><label>Pedágio (R$)</label><input type="number" step="0.01" id="vPedagio" placeholder="0,00" oninput="atualizarPreviaViagem()" /></div>
-        <div class="field"><label>Alimentação / Outros (R$)</label><input type="number" step="0.01" id="vAlim" placeholder="0,00" oninput="atualizarPreviaViagem()" /></div>
+        <div class="field"><label>Custo Recarga Eletroposto (R$)</label><input type="number" step="0.01" id="vRecarga" placeholder="0,00" /></div>
+        <div class="field"><label>Pedágio (R$)</label><input type="number" step="0.01" id="vPedagio" placeholder="0,00" /></div>
+        <div class="field"><label>Alimentação / Outros (R$)</label><input type="number" step="0.01" id="vAlim" placeholder="0,00" /></div>
       </div>
       <div class="preview-bar" id="previaViagemBar">
         <span>Bruto: R$ 0,00</span>
@@ -443,7 +461,7 @@
         <span>R$/km: R$ 0,00</span>
         <span>Custo Energia: R$ 0,00/kWh</span>
       </div>
-      <button class="action btn-save" style="width:100%;" onclick="salvarViagem()">Salvar Viagem</button>
+      <button type="button" class="action btn-save" style="width:100%;" id="btnSalvarViagem">Salvar Viagem</button>
     </div>
 
     <div class="card">
@@ -551,11 +569,21 @@
   </div>
 </div>
 
+<!-- Barra Inferior Fixa (Estilo App Mobile/Desktop) -->
+<div class="bottom-nav">
+  <button type="button" class="bottom-btn active" data-tab="abaDashboard"><span>📊</span><span>Painel</span></button>
+  <button type="button" class="bottom-btn" data-tab="abaDiario"><span>🧭</span><span>Diário</span></button>
+  <button type="button" class="bottom-btn" data-tab="abaViagens"><span>🛣️</span><span>Viagens</span></button>
+  <button type="button" class="bottom-btn" data-tab="abaAmortizacao"><span>⚡</span><span>Amortizar</span></button>
+  <button type="button" class="bottom-btn" data-tab="abaPracas"><span>🏆</span><span>Praças</span></button>
+</div>
+
 <script>
-  const KEY_CFG = 'geely_ex2_cfg_v3';
-  const KEY_DIARIO = 'geely_ex2_diario_v3';
-  const KEY_VIAGENS = 'geely_ex2_viagens_v3';
-  const KEY_PARCELAS = 'geely_ex2_parcelas_v3';
+(function() {
+  const KEY_CFG = 'geely_ex2_cfg_v4';
+  const KEY_DIARIO = 'geely_ex2_diario_v4';
+  const KEY_VIAGENS = 'geely_ex2_viagens_v4';
+  const KEY_PARCELAS = 'geely_ex2_parcelas_v4';
 
   const defaultCfg = {
     parcela: 2500.00,
@@ -570,12 +598,29 @@
     solar: 0.00
   };
 
+  function safeGet(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function safeSet(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch (e) {}
+  }
+
   function getCfg() {
-    return Object.assign({}, defaultCfg, JSON.parse(localStorage.getItem(KEY_CFG) || '{}'));
+    return Object.assign({}, defaultCfg, safeGet(KEY_CFG, {}));
   }
 
   function num(id) {
-    const v = parseFloat(document.getElementById(id).value);
+    const el = document.getElementById(id);
+    if (!el) return 0;
+    const v = parseFloat(el.value);
     return isNaN(v) ? 0 : v;
   }
 
@@ -583,12 +628,22 @@
     return (v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   }
 
-  function abrirAba(id, btn) {
-    document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
-    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-    document.getElementById(id).classList.add('active');
-    btn.classList.add('active');
+  // Navegação sincronizada (Topo + Rodapé)
+  function ativarAba(tabId) {
+    document.querySelectorAll('.tab-pane').forEach(p => {
+      p.classList.toggle('active', p.id === tabId);
+    });
+    document.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
+
+  document.querySelectorAll('[data-tab]').forEach(btn => {
+    btn.addEventListener('click', function() {
+      ativarAba(this.getAttribute('data-tab'));
+    });
+  });
 
   // ==================== CONFIGURAÇÕES & PARCELAS ====================
   function carregarInputsCfg() {
@@ -605,17 +660,21 @@
     document.getElementById('cfgSolar').value = c.solar;
   }
 
-  function gerarListaParcelas(c, existentes = []) {
+  function gerarListaParcelas(c, existentes) {
     const lista = [];
-    const [ano, mes, dia] = c.data1.split('-').map(Number);
+    const partes = (c.data1 || '2027-02-16').split('-').map(Number);
+    const ano = partes[0] || 2027;
+    const mes = partes[1] || 2;
+    const dia = partes[2] || 16;
+
     for (let i = 1; i <= c.prazo; i++) {
       const dt = new Date(ano, (mes - 1) + (i - 1), dia);
       const iso = dt.toISOString().split('T')[0];
-      const antiga = existentes.find(p => p.numero === i);
+      const antiga = (existentes || []).find(p => p.numero === i);
       lista.push({
         numero: i,
         vencimento: iso,
-        status: antiga ? antiga.status : 'EM ABERTO' // EM ABERTO | PAGO | ANTECIPADO
+        status: antiga ? antiga.status : 'EM ABERTO'
       });
     }
     return lista;
@@ -623,457 +682,15 @@
 
   function getParcelas() {
     const c = getCfg();
-    let p = JSON.parse(localStorage.getItem(KEY_PARCELAS) || 'null');
-    if (!p || p.length !== c.prazo) {
-      p = gerarListaParcelas(c, p || []);
-      localStorage.setItem(KEY_PARCELAS, JSON.stringify(p));
+    let p = safeGet(KEY_PARCELAS, null);
+    if (!Array.isArray(p) || p.length !== c.prazo) {
+      p = gerarListaParcelas(c, Array.isArray(p) ? p : []);
+      safeSet(KEY_PARCELAS, p);
     }
     return p;
   }
 
   function salvarConfig() {
-    const c = {
-      parcela: num('cfgParcela'),
-      prazo: parseInt(document.getElementById('cfgPrazo').value) || 60,
-      juros: num('cfgJuros'),
-      data1: document.getElementById('cfgData1').value || '2027-02-16',
-      seguro: num('cfgSeguro'),
-      reservaFixa: num('cfgReservaFixa'),
-      provKm: num('cfgProvKm'),
-      diasMes: parseInt(document.getElementById('cfgDiasMes').value) || 26,
-      metaAmort: num('cfgMetaAmort'),
-      solar: num('cfgSolar')
-    };
-    localStorage.setItem(KEY_CFG, JSON.stringify(c));
-    atualizarTudo();
-  }
-
-  function regerarParcelasSeMudarPrazo() {
-    salvarConfig();
-    const c = getCfg();
-    const atuais = JSON.parse(localStorage.getItem(KEY_PARCELAS) || '[]');
-    const novas = gerarListaParcelas(c, atuais);
-    localStorage.setItem(KEY_PARCELAS, JSON.stringify(novas));
-    atualizarTudo();
-  }
-
-  function alterarStatusParcela(numero, novoStatus) {
-    const parcelas = getParcelas();
-    const item = parcelas.find(p => p.numero === numero);
-    if (item) {
-      item.status = item.status === novoStatus ? 'EM ABERTO' : novoStatus;
-      localStorage.setItem(KEY_PARCELAS, JSON.stringify(parcelas));
-      atualizarTudo();
-    }
-  }
-
-  // Cálculo de Valor Presente (descontando juros compostos mensais até o vencimento)
-  function calcularVPParcela(numeroParcela, parcelasAbertasAntes, c) {
-    const i = c.juros / 100;
-    const n = Math.max(1, parcelasAbertasAntes);
-    const vp = c.parcela / Math.pow(1 + i, n);
-    return { vp, economia: Math.max(0, c.parcela - vp) };
-  }
-
-  // ==================== DIÁRIO OPERACIONAL ====================
-  document.getElementById('dData').valueAsDate = new Date();
-  document.getElementById('vData').valueAsDate = new Date();
-
-  function calcularKmOdometro() {
-    const ini = num('dKmIni');
-    const fim = num('dKmFim');
-    if (fim > ini) {
-      document.getElementById('dKmTotal').value = (fim - ini).toFixed(1);
-    }
-    atualizarPreviaDiario();
-  }
-
-  function lerFormDiario() {
-    const c = getCfg();
-    const uber = { din: num('u_din'), pix: num('u_pix'), car: num('u_car') };
-    const n99  = { din: num('n_din'), pix: num('n_pix'), car: num('n_car') };
-    const est  = { din: num('e_din'), pix: num('e_pix'), car: num('e_car') };
-    const out  = { din: num('o_din'), pix: num('o_pix'), car: num('o_car') };
-
-    const totUber = uber.din + uber.pix + uber.car;
-    const tot99   = n99.din + n99.pix + n99.car;
-    const totEst  = est.din + est.pix + est.car;
-    const totOut  = out.din + out.pix + out.car;
-
-    const totDin = uber.din + n99.din + est.din + out.din;
-    const totPix = uber.pix + n99.pix + est.pix + out.pix;
-    const totCar = uber.car + n99.car + est.car + out.car;
-
-    const bruto = totUber + tot99 + totEst + totOut;
-    const taxas = num('dTaxas');
-    const recarga = num('dRecarga');
-    const gastos = num('dGastos');
-    const km = num('dKmTotal');
-    const horas = num('dHoras');
-    const corridas = parseInt(document.getElementById('dCorridas').value) || 0;
-    const provisao = km * c.provKm;
-    const lucroLimpo = bruto - taxas - recarga - gastos - provisao;
-
-    return {
-      uber, n99, est, out, totUber, tot99, totEst, totOut,
-      totDin, totPix, totCar, bruto, taxas, recarga, gastos, km, horas, corridas, provisao, lucroLimpo
-    };
-  }
-
-  function atualizarPreviaDiario() {
-    const d = lerFormDiario();
-    document.getElementById('subUber').textContent = fmt(d.totUber);
-    document.getElementById('sub99').textContent   = fmt(d.tot99);
-    document.getElementById('subEst').textContent  = fmt(d.totEst);
-    document.getElementById('subOut').textContent  = fmt(d.totOut);
-    const rKm = d.km > 0 ? d.lucroLimpo / d.km : 0;
-
-    document.getElementById('previaDiarioBar').innerHTML = `
-      <span><strong>Bruto:</strong> ${fmt(d.bruto)}</span>
-      <span>Din: ${fmt(d.totDin)} | Pix: ${fmt(d.totPix)} | Cartão: ${fmt(d.totCar)}</span>
-      <span>Provisão EV: ${fmt(d.provisao)}</span>
-      <span style="color:var(--success); font-weight:700;">Lucro Limpo: ${fmt(d.lucroLimpo)} (${fmt(rKm)}/km)</span>
-    `;
-  }
-
-  function salvarDiario() {
-    const data = document.getElementById('dData').value;
-    if (!data) return alert('Selecione a data.');
-    const status = document.getElementById('dStatus').value;
-    const praca = document.getElementById('dPraca').value;
-    const obs = document.getElementById('dObs').value.trim();
-    const d = lerFormDiario();
-
-    const lista = JSON.parse(localStorage.getItem(KEY_DIARIO) || '[]');
-    lista.unshift({ id: Date.now(), data, status, praca, obs, ...d });
-    localStorage.setItem(KEY_DIARIO, JSON.stringify(lista));
-    limparDiario();
-    atualizarTudo();
-  }
-
-  function excluirDiario(id) {
-    if (!confirm('Excluir este registro diário?')) return;
-    const lista = JSON.parse(localStorage.getItem(KEY_DIARIO) || '[]').filter(x => x.id !== id);
-    localStorage.setItem(KEY_DIARIO, JSON.stringify(lista));
-    atualizarTudo();
-  }
-
-  function limparDiario() {
-    ['dCorridas','dKmIni','dKmFim','dKmTotal','dHoras','u_din','u_pix','u_car','n_din','n_pix','n_car','e_din','e_pix','e_car','o_din','o_pix','o_car','dTaxas','dRecarga','dGastos','dObs']
-      .forEach(id => document.getElementById(id).value = '');
-    atualizarPreviaDiario();
-  }
-
-  // ==================== VIAGENS (ESTRADA) ====================
-  function lerFormViagem() {
-    const km = num('vKm');
-    const kwh = num('vKwh');
-    const din = num('vDin');
-    const pix = num('vPix');
-    const car = num('vCar');
-    const bruto = din + pix + car;
-    const taxas = num('vTaxas');
-    const recarga = num('vRecarga');
-    const pedagio = num('vPedagio');
-    const alim = num('vAlim');
-    const custos = taxas + recarga + pedagio + alim;
-    const lucro = bruto - custos;
-    const rKm = km > 0 ? lucro / km : 0;
-    const rKwh = kwh > 0 ? recarga / kwh : 0;
-    return { km, kwh, din, pix, car, bruto, taxas, recarga, pedagio, alim, custos, lucro, rKm, rKwh };
-  }
-
-  function atualizarPreviaViagem() {
-    const v = lerFormViagem();
-    document.getElementById('previaViagemBar').innerHTML = `
-      <span>Bruto: ${fmt(v.bruto)}</span>
-      <span style="color:var(--success); font-weight:700;">Lucro Limpo: ${fmt(v.lucro)}</span>
-      <span>R$/km: ${fmt(v.rKm)}</span>
-      <span>Custo Energia: ${fmt(v.rKwh)}/kWh</span>
-    `;
-  }
-
-  function salvarViagem() {
-    const data = document.getElementById('vData').value;
-    const rota = document.getElementById('vRota').value.trim() || 'Viagem Estrada';
-    if (!data) return alert('Informe a data da viagem.');
-    const v = lerFormViagem();
-    const lista = JSON.parse(localStorage.getItem(KEY_VIAGENS) || '[]');
-    lista.unshift({ id: Date.now(), data, rota, ...v });
-    localStorage.setItem(KEY_VIAGENS, JSON.stringify(lista));
-    ['vRota','vKm','vKwh','vDin','vPix','vCar','vTaxas','vRecarga','vPedagio','vAlim'].forEach(id => document.getElementById(id).value = '');
-    atualizarPreviaViagem();
-    atualizarTudo();
-  }
-
-  function excluirViagem(id) {
-    if (!confirm('Excluir esta viagem?')) return;
-    const lista = JSON.parse(localStorage.getItem(KEY_VIAGENS) || '[]').filter(x => x.id !== id);
-    localStorage.setItem(KEY_VIAGENS, JSON.stringify(lista));
-    atualizarTudo();
-  }
-
-  // ==================== RENDERIZAÇÃO & CÁLCULOS GLOBAIS ====================
-  function atualizarSimulador() {
-    const c = getCfg();
-    const parcelas = getParcelas();
-    const abertas = parcelas.filter(p => p.status === 'EM ABERTO');
-    const qtd = Math.min(parseInt(document.getElementById('simQtd').value) || 0, abertas.length);
-
-    if (abertas.length === 0) {
-      document.getElementById('simNovaUltima').textContent = 'Quitado!';
-      document.getElementById('simNovaData').textContent = 'Quitado!';
-      document.getElementById('simCustoHoje').textContent = fmt(0);
-      document.getElementById('simEconomia').textContent = fmt(0);
-      return;
-    }
-
-    const alvoIdx = abertas.length - 1 - qtd;
-    let custoTotal = 0;
-    let econTotal = 0;
-
-    for (let k = 0; k < qtd; k++) {
-      const idxNoAberto = abertas.length - 1 - k;
-      const mesesDesconto = idxNoAberto + 1;
-      const calc = calcularVPParcela(abertas[idxNoAberto].numero, mesesDesconto, c);
-      custoTotal += calc.vp;
-      econTotal += calc.economia;
-    }
-
-    if (alvoIdx < 0) {
-      document.getElementById('simNovaUltima').textContent = 'Quitação Total!';
-      document.getElementById('simNovaData').textContent = 'Hoje';
-    } else {
-      const novaUlt = abertas[alvoIdx];
-      document.getElementById('simNovaUltima').textContent = `Parcela #${novaUlt.numero}`;
-      document.getElementById('simNovaData').textContent = novaUlt.vencimento.split('-').reverse().join('/');
-    }
-    document.getElementById('simCustoHoje').textContent = fmt(custoTotal);
-    document.getElementById('simEconomia').textContent = fmt(econTotal);
-  }
-
-  function atualizarTudo() {
-    const c = getCfg();
-    const diario = JSON.parse(localStorage.getItem(KEY_DIARIO) || '[]');
-    const viagens = JSON.parse(localStorage.getItem(KEY_VIAGENS) || '[]');
-    const parcelas = getParcelas();
-
-    // 1. Parcelas & Amortização
-    const tbodyP = document.getElementById('tbodyParcelas');
-    tbodyP.innerHTML = '';
-    let quitadas = 0, jurosEconTotal = 0, abertasContador = 0;
-
-    parcelas.forEach(p => {
-      if (p.status === 'EM ABERTO') abertasContador++;
-      const calc = calcularVPParcela(p.numero, abertasContador, c);
-      if (p.status !== 'EM ABERTO') quitadas++;
-      if (p.status === 'ANTECIPADO') jurosEconTotal += calc.economia;
-
-      let badge = '<span class="badge bg-gray">EM ABERTO</span>';
-      if (p.status === 'PAGO') badge = '<span class="badge bg-green">PAGO (FRENTE)</span>';
-      if (p.status === 'ANTECIPADO') badge = '<span class="badge bg-purple">ANTECIPADO (TRÁS)</span>';
-
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td><strong>#${p.numero}</strong></td>
-        <td>${p.vencimento.split('-').reverse().join('/')}</td>
-        <td>${badge}</td>
-        <td>${fmt(c.parcela)}</td>
-        <td>${fmt(calc.vp)}</td>
-        <td style="color:#fbbf24;">${fmt(calc.economia)}</td>
-        <td>
-          <button class="btn-sm btn-ok" onclick="alterarStatusParcela(${p.numero}, 'PAGO')">Pago</button>
-          <button class="btn-sm btn-ant" onclick="alterarStatusParcela(${p.numero}, 'ANTECIPADO')">Antecipar</button>
-        </td>
-      `;
-      tbodyP.appendChild(tr);
-    });
-
-    const restantes = c.prazo - quitadas;
-    const abertasLista = parcelas.filter(p => p.status === 'EM ABERTO');
-    const ultimaAberta = abertasLista.length ? abertasLista[abertasLista.length - 1].vencimento.split('-').reverse().join('/') : 'Quitado!';
-
-    document.getElementById('progQuitadas').textContent = `${quitadas} / ${c.prazo}`;
-    document.getElementById('progRestantes').textContent = restantes;
-    document.getElementById('progPct').textContent = `${((quitadas / c.prazo) * 100).toFixed(1)}%`;
-    document.getElementById('progDataFim').textContent = ultimaAberta;
-    document.getElementById('progPagoNom').textContent = fmt(quitadas * c.parcela);
-    document.getElementById('progSaldoNom').textContent = fmt(restantes * c.parcela);
-    document.getElementById('dashJurosEcon').textContent = fmt(jurosEconTotal);
-
-    // 2. Diário Operacional & Meta Dinâmica
-    const mesAtual = new Date().toISOString().slice(0, 7);
-    const custoFixoMes = c.parcela + c.seguro + c.reservaFixa + c.solar;
-    const objetivoMes = custoFixoMes + c.metaAmort;
-
-    let brutoMes = 0, lucroMes = 0, diasTrabalhadosMes = 0;
-    let totDinGeral = 0, totPixGeral = 0, totCarGeral = 0, totGastosGeral = 0;
-
-    // Agrupamento por Praça
-    const pracasMap = {};
-
-    const tbodyD = document.getElementById('tbodyDiario');
-    tbodyD.innerHTML = '';
-
-    // Ordena cronológico para calcular meta dinâmica progressiva
-    const diarioOrdenado = [...diario].sort((a, b) => a.data.localeCompare(b.data));
-    let acumuladoMes = 0;
-    let diasFeitosNoMes = 0;
-
-    diarioOrdenado.forEach(item => {
-      const isMesAtual = item.data.startsWith(mesAtual);
-      const diasRestantes = Math.max(1, c.diasMes - diasFeitosNoMes);
-      const faltaParaMetaMes = Math.max(0, objetivoMes - acumuladoMes);
-      const metaDoDia = item.status === 'SIM' ? (faltaParaMetaMes / diasRestantes) : 0;
-
-      if (isMesAtual && item.status === 'SIM') {
-        acumuladoMes += item.lucroLimpo;
-        diasFeitosNoMes++;
-        brutoMes += item.bruto;
-        lucroMes += item.lucroLimpo;
-        diasTrabalhadosMes++;
-      }
-
-      totDinGeral += item.totDin;
-      totPixGeral += item.totPix;
-      totCarGeral += item.totCar;
-      totGastosGeral += (item.taxas + item.recarga + item.gastos + item.provisao);
-
-      if (item.status === 'SIM') {
-        if (!pracasMap[item.praca]) pracasMap[item.praca] = { dias: 0, corridas: 0, bruto: 0, lucro: 0, km: 0, horas: 0 };
-        pracasMap[item.praca].dias++;
-        pracasMap[item.praca].corridas += item.corridas;
-        pracasMap[item.praca].bruto += item.bruto;
-        pracasMap[item.praca].lucro += item.lucroLimpo;
-        pracasMap[item.praca].km += item.km;
-        pracasMap[item.praca].horas += item.horas;
-      }
-
-      item._metaCalculada = metaDoDia;
-    });
-
-    // Renderiza tabela do mais recente para o mais antigo
-    [...diarioOrdenado].reverse().forEach(r => {
-      const rKm = r.km > 0 ? r.lucroLimpo / r.km : 0;
-      const bateu = r.lucroLimpo >= r._metaCalculada;
-      const metaBadge = r.status !== 'SIM'
-        ? `<span class="badge bg-gray">${r.status}</span>`
-        : (bateu ? `<span class="badge bg-green">Meta: ${fmt(r._metaCalculada)}</span>` : `<span class="badge bg-yellow">Meta: ${fmt(r._metaCalculada)}</span>`);
-
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td><strong>${r.data.split('-').reverse().join('/')}</strong>${r.obs ? `<br><small style="color:#94a3b8">${r.obs}</small>` : ''}</td>
-        <td>${r.praca}</td>
-        <td>U:${fmt(r.totUber)} | 99:${fmt(r.tot99)}<br>E:${fmt(r.totEst)} | O:${fmt(r.totOut)}</td>
-        <td>D:${fmt(r.totDin)}<br>P:${fmt(r.totPix)} | C:${fmt(r.totCar)}</td>
-        <td><strong>${fmt(r.bruto)}</strong></td>
-        <td style="color:#f87171">${fmt(r.taxas + r.recarga + r.gastos + r.provisao)}</td>
-        <td style="color:#4ade80"><strong>${fmt(r.lucroLimpo)}</strong></td>
-        <td>${r.km} km<br><small>(${fmt(rKm)}/km)</small></td>
-        <td>${metaBadge}</td>
-        <td><button class="btn-sm btn-del" onclick="excluirDiario(${r.id})">X</button></td>
-      `;
-      tbodyD.appendChild(tr);
-    });
-
-    // 3. Viagens
-    const tbodyV = document.getElementById('tbodyViagens');
-    tbodyV.innerHTML = '';
-    viagens.forEach(v => {
-      totDinGeral += v.din;
-      totPixGeral += v.pix;
-      totCarGeral += v.car;
-      totGastosGeral += v.custos;
-
-      let badgeRkm = 'bg-yellow';
-      if (v.rKm >= 1.0) badgeRkm = 'bg-green';
-      else if (v.rKm < 0.5) badgeRkm = 'bg-red';
-
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td>${v.data.split('-').reverse().join('/')}</td>
-        <td><strong>${v.rota}</strong></td>
-        <td>${v.km} km</td>
-        <td>D:${fmt(v.din)} | P:${fmt(v.pix)} | C:${fmt(v.car)}</td>
-        <td>${fmt(v.bruto)}</td>
-        <td style="color:#f87171">${fmt(v.custos)}</td>
-        <td style="color:#4ade80"><strong>${fmt(v.lucro)}</strong></td>
-        <td><span class="badge ${badgeRkm}">${fmt(v.rKm)}/km</span></td>
-        <td>${fmt(v.rKwh)}/kWh</td>
-        <td><button class="btn-sm btn-del" onclick="excluirViagem(${v.id})">X</button></td>
-      `;
-      tbodyV.appendChild(tr);
-    });
-
-    // 4. Dashboard KPIs & Meta Dinâmica Hoje
-    const diasRestHoje = Math.max(1, c.diasMes - diasTrabalhadosMes);
-    const metaHoje = Math.max(0, (objetivoMes - lucroMes) / diasRestHoje);
-    const sobraLivreMes = Math.max(0, lucroMes - custoFixoMes);
-
-    document.getElementById('dashBrutoMes').textContent = fmt(brutoMes);
-    document.getElementById('dashLucroMes').textContent = fmt(lucroMes);
-    document.getElementById('dashCustoFixo').textContent = fmt(custoFixoMes);
-    document.getElementById('dashSobraAmort').textContent = fmt(sobraLivreMes * 0.50);
-    document.getElementById('dashMetaHoje').textContent = fmt(metaHoje);
-
-    document.getElementById('concDin').textContent = fmt(totDinGeral);
-    document.getElementById('concPix').textContent = fmt(totPixGeral);
-    document.getElementById('concCar').textContent = fmt(totCarGeral);
-    document.getElementById('concGastos').textContent = fmt(totGastosGeral);
-
-    // 5. Tabela Praças & 4 Potes
-    const tbodyPr = document.getElementById('tbodyPracas');
-    tbodyPr.innerHTML = '';
-    Object.keys(pracasMap).forEach(nome => {
-      const p = pracasMap[nome];
-      const medDia = p.dias > 0 ? p.lucro / p.dias : 0;
-      const rKm = p.km > 0 ? p.lucro / p.km : 0;
-      const rHr = p.horas > 0 ? p.lucro / p.horas : 0;
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td><strong>${nome}</strong></td>
-        <td>${p.dias}</td>
-        <td>${p.corridas}</td>
-        <td>${fmt(p.bruto)}</td>
-        <td style="color:#4ade80"><strong>${fmt(p.lucro)}</strong></td>
-        <td>${fmt(medDia)}</td>
-        <td>${fmt(rKm)}/km</td>
-        <td>${fmt(rHr)}/h</td>
-      `;
-      tbodyPr.appendChild(tr);
-    });
-
-    document.getElementById('pote1').textContent = fmt(Math.min(lucroMes, custoFixoMes));
-    document.getElementById('pote2').textContent = fmt(sobraLivreMes * 0.50);
-    document.getElementById('pote3').textContent = fmt(sobraLivreMes * 0.20);
-    document.getElementById('pote4').textContent = fmt(sobraLivreMes * 0.30);
-
-    atualizarSimulador();
-  }
-
-  function exportarCSV() {
-    const diario = JSON.parse(localStorage.getItem(KEY_DIARIO) || '[]');
-    if (!diario.length) return alert('Sem dados no Diário Operacional para exportar.');
-    const head = ['Data','Status','Praca','Corridas','KM','Horas','Uber_Din','Uber_Pix','Uber_Car','99_Din','99_Pix','99_Car','Est_Din','Est_Pix','Est_Car','Out_Din','Out_Pix','Out_Car','Total_Din','Total_Pix','Total_Car','Bruto','Taxas','Recarga','Gastos','Provisao_EV','Lucro_Limpo','Obs'];
-    const rows = diario.map(r => [
-      r.data, r.status, r.praca, r.corridas, r.km, r.horas,
-      r.uber.din, r.uber.pix, r.uber.car,
-      r.n99.din, r.n99.pix, r.n99.car,
-      r.est.din, r.est.pix, r.est.car,
-      r.out.din, r.out.pix, r.out.car,
-      r.totDin, r.totPix, r.totCar, r.bruto, r.taxas, r.recarga, r.gastos, r.provisao.toFixed(2), r.lucroLimpo.toFixed(2),
-      `"${(r.obs || '').replace(/"/g, '""')}"`
-    ].join(';'));
-
-    const blob = new Blob(['\uFEFF' + [head.join(';'), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'Geely_EX2_MAX_Operacional_Completo.csv';
-    a.click();
-  }
-
-  carregarInputsCfg();
-  atualizarTudo();
-</script>
-</body>
-</html>
+    const oldCfg = getCfg();
+    const novoPrazo = Math.max(1, parseInt(document.getElementById('cfgPrazo').value) || 60);
+    const novaData1 = document.getElementById('cfgData1').value || '2027-02-16';
