@@ -348,7 +348,7 @@
 
 <div class="container">
 
-  <!-- GUIA DIDÁTICO COLAPSÁVEL (BASEADO NO MANUAL DA PLANILHA) -->
+  <!-- GUIA DIDÁTICO COLAPSÁVEL -->
   <div id="manual-box" class="card yellow-zone" style="display:none;">
     <div class="sec-title"><span>📖 Como Usar o App GELY X EX2</span><button onclick="toggleManual()" style="background:none;border:none;color:var(--red);font-weight:800;cursor:pointer;">Fechar ✕</button></div>
     <div style="font-size:0.8rem;line-height:1.5;color:var(--text);">
@@ -361,12 +361,8 @@
     </div>
   </div>
 
-  <!-- =========================================================
-       ABA 1: DASHBOARD (ESPELHO COMPLETO DA ABA DASHBOARD)
-       ========================================================= -->
+  <!-- ABA 1: DASHBOARD -->
   <div id="tab-dashboard" class="tab-view active">
-    
-    <!-- 5 Cartões Principais do Topo da Planilha -->
     <div class="top-cards">
       <div class="top-card">
         <div class="tc-lbl">💰 FATURADO LÍQ. (MÊS)</div>
@@ -396,7 +392,6 @@
       </div>
     </div>
 
-    <!-- ⚙️ CONFIGURAÇÕES (Campos Amarelos Editáveis por Botão) -->
     <div class="card yellow-zone">
       <div class="sec-title"><span>⚙️ Configurações do Contrato & Custos</span><span class="tag-edit">TOQUE P/ EDITAR</span></div>
 
@@ -469,7 +464,6 @@
       </div>
     </div>
 
-    <!-- 🎯 METAS DIÁRIAS POR PRAÇA (Editáveis) -->
     <div class="card yellow-zone">
       <div class="sec-title"><span>🎯 Metas Diárias (Lucro Limpo)</span><span class="tag-edit">EDITÁVEL</span></div>
       <div class="grid-3">
@@ -488,7 +482,6 @@
       </div>
     </div>
 
-    <!-- 🧮 SIMULADOR DE META (Bloco Roxo da Planilha) -->
     <div class="card purple-zone">
       <div class="sec-title"><span>🧮 Simulador de Antecipação</span><span class="tag-edit" style="background:var(--purple-bg);color:var(--purple);">SIMULADOR</span></div>
       <div class="param-row">
@@ -514,7 +507,6 @@
       </div>
     </div>
 
-    <!-- 📉 PROGRESSO DA QUITAÇÃO -->
     <div class="card">
       <div class="sec-title"><span>📉 Progresso da Quitação</span><span class="tag-calc" id="prog-label">0 de 78</span></div>
       <div class="pbar"><div class="pfill" id="prog-bar" style="width:0%"></div></div>
@@ -523,15 +515,10 @@
         <div style="text-align:right;">Saldo devedor: <strong style="color:var(--text);" id="p-saldo">R$ 130.910,00</strong></div>
       </div>
     </div>
-
   </div>
 
-  <!-- =========================================================
-       ABA 2: DIÁRIO OPERACIONAL (LANÇAR POR BOTÕES)
-       ========================================================= -->
+  <!-- ABA 2: DIÁRIO OPERACIONAL -->
   <div id="tab-diario" class="tab-view">
-    
-    <!-- Atalhos de 1 Toque -->
     <div class="card">
       <div class="sec-title"><span>⚡ Atalhos de Turno (1 Toque)</span></div>
       <div class="grid-2">
@@ -547,7 +534,6 @@
     <div class="card yellow-zone">
       <div class="sec-title"><span>🧭 Lançamento Diário Operacional</span><span class="tag-edit">POR BOTÕES</span></div>
 
-      <!-- Data -->
       <div class="grid-4" id="d-date-grp" style="margin-bottom:8px;">
         <button class="opt-btn active" onclick="setDDate(0, this)">Hoje<small id="dd-0"></small></button>
         <button class="opt-btn" onclick="setDDate(-1, this)">Ontem<small id="dd-1"></small></button>
@@ -555,14 +541,12 @@
         <button class="opt-btn" onclick="setDDate(-3, this)">-3 Dias<small id="dd-3"></small></button>
       </div>
 
-      <!-- Rodei Hoje? -->
       <div class="grid-3" id="d-status-grp" style="margin-bottom:8px;">
         <button class="opt-btn active-green" onclick="setDStatus('SIM', this)">✅ RODEI (SIM)</button>
         <button class="opt-btn" onclick="setDStatus('FOLGA', this)">🛌 FOLGA</button>
         <button class="opt-btn" onclick="setDStatus('MANUTENCAO', this)">🔧 MANUTENÇÃO</button>
       </div>
 
-      <!-- Praça / Operação -->
       <div class="grid-4" id="d-praca-grp" style="margin-bottom:10px;">
         <button class="opt-btn active" onclick="setDPraca('Polo', this)">🏙️ Polo</button>
         <button class="opt-btn" onclick="setDPraca('Remanso', this)">🏠 Remanso</button>
@@ -570,7 +554,6 @@
         <button class="opt-btn" onclick="setDPraca('Misto', this)">🔀 Misto</button>
       </div>
 
-      <!-- Campos Numéricos da Planilha -->
       <div class="grid-2" style="margin-bottom:8px;">
         <div class="field-box active" id="df-bruto" onclick="selectDField('bruto')">
           <div class="f-lbl">💵 Bruto Apps (R$)</div>
@@ -608,10 +591,8 @@
         </div>
       </div>
 
-      <!-- Chips Rápidos -->
       <div class="quick-chips" id="d-chips"></div>
 
-      <!-- Teclado Visual -->
       <div class="numpad">
         <button class="n-key" onclick="dKey('1')">1</button>
         <button class="n-key" onclick="dKey('2')">2</button>
@@ -627,7 +608,6 @@
         <button class="n-key" style="color:var(--red);" onclick="dBack()">⌫</button>
       </div>
 
-      <!-- Resumo Calculado da Linha (Igual às colunas calculadas da planilha) -->
       <div style="background:var(--surface-2);border-radius:10px;padding:10px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;">
         <div>
           <div style="font-size:0.72rem;color:var(--muted);font-weight:700;">LUCRO LIMPO DO DIA</div>
@@ -641,13 +621,10 @@
       <button class="primary-action" onclick="saveDiario()">✅ SALVAR NO DIÁRIO</button>
     </div>
 
-    <!-- Histórico Diário -->
     <div id="diario-list"></div>
   </div>
 
-  <!-- =========================================================
-       ABA 3: VIAGENS DE ESTRADA (ESPELHO DA ABA VIAGENS)
-       ========================================================= -->
+  <!-- ABA 3: VIAGENS DE ESTRADA -->
   <div id="tab-viagens" class="tab-view">
     <div class="card">
       <div class="sec-title"><span>⚡ Atalhos Carona Remanso ↔ Polo</span></div>
@@ -729,9 +706,7 @@
     <div id="viagens-list"></div>
   </div>
 
-  <!-- =========================================================
-       ABA 4: AMORTIZAÇÃO (TODAS AS PARCELAS INTERATIVAS)
-       ========================================================= -->
+  <!-- ABA 4: AMORTIZAÇÃO -->
   <div id="tab-amort" class="tab-view">
     <div class="card">
       <div class="sec-title"><span>⚡ Amortização Acelerada (Valor Presente)</span></div>
@@ -758,9 +733,7 @@
     <div id="parcelas-container"></div>
   </div>
 
-  <!-- =========================================================
-       ABA 5: ANÁLISE DE PRAÇAS & EXPORTAR PLANILHA
-       ========================================================= -->
+  <!-- ABA 5: ANÁLISE DE PRAÇAS & EXPORTAR PLANILHA -->
   <div id="tab-pracas" class="tab-view">
     <div class="card">
       <div class="sec-title"><span>🏆 Comparativo de Praças (AnalisePracas)</span></div>
@@ -776,7 +749,7 @@
 
 </div>
 
-<!-- NAVEGAÇÃO INFERIOR (5 ABAS DA PLANILHA) -->
+<!-- NAVEGAÇÃO INFERIOR -->
 <nav>
   <button class="nav-btn active" onclick="goTab('dashboard', this)"><span class="nav-ico">📊</span>Painel</button>
   <button class="nav-btn" onclick="goTab('diario', this)"><span class="nav-ico">🧭</span>Diário</button>
@@ -809,7 +782,6 @@
 </div>
 
 <script>
-  // Estado Persistente Completo do GELY X EX2
   const defaultState = {
     cfg: {
       parcela: 2416.81,
@@ -825,7 +797,7 @@
       metaRemanso: 220.00,
       simAntecipar: 1
     },
-    parcelasStatus: {}, // { 1: 'PAGO', 78: 'ANTECIPADO' }
+    parcelasStatus: {},
     diario: [],
     viagens: []
   };
@@ -852,7 +824,6 @@
     return 'R$ ' + Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
-  // ---------------- CONFIGURAÇÕES & DASHBOARD ----------------
   function adjCfg(key, delta) {
     let v = appState.cfg[key] + delta;
     if (key === 'prazo') v = Math.max(12, Math.min(120, Math.round(v)));
@@ -871,7 +842,6 @@
     renderAll();
   }
 
-  // Modal de edição numérica direta para qualquer parâmetro amarelo
   let editingParamKey = null;
   let modalBuffer = '0';
 
@@ -908,7 +878,6 @@
     closeParamModal();
   }
 
-  // ---------------- DIÁRIO OPERACIONAL ----------------
   let dForm = { offset: 0, status: 'SIM', praca: 'Polo', bruto: '0', taxas: '0', recarga: '0', pista: '0', km: '0', horas: '0', corridas: '0' };
   let activeDField = 'bruto';
 
@@ -1029,7 +998,6 @@
     showToast('Dia salvo no controle!');
   }
 
-  // ---------------- VIAGENS DE ESTRADA ----------------
   let vForm = { rota: 'Remanso → Petrolina', bruto: '0', km: '0', recarga: '0', kwh: '0', outros: '0' };
   let activeVField = 'bruto';
   const vPresets = {
@@ -1116,7 +1084,6 @@
     showToast('Viagem salva!');
   }
 
-  // ---------------- AMORTIZAÇÃO ----------------
   function toggleParcela(num, tipo) {
     if (appState.parcelasStatus[num] === tipo) {
       delete appState.parcelasStatus[num];
@@ -1151,18 +1118,15 @@
     }
   }
 
-  // ---------------- RENDERIZAÇÃO GERAL ----------------
   function renderAll() {
     const c = appState.cfg;
     const iRate = c.juros / 100;
     const n = c.prazo;
     const pmt = c.parcela;
 
-    // Valor Financiado Price
     const vf = iRate > 0 ? pmt * (1 - Math.pow(1 + iRate, -n)) / iRate : pmt * n;
     const custoFixoTotal = pmt + c.seguro + c.manut + c.recargaFixa;
 
-    // Parcelas pagas e antecipadas
     let pagasFrente = 0, antecTras = 0, jurosEconTotal = 0, valorPagoReal = 0;
     for (let k = 1; k <= n; k++) {
       const st = appState.parcelasStatus[k];
@@ -1181,7 +1145,6 @@
     const pctQuit = (totalQuitadas / n) * 100;
     const saldoDevedorEst = restantes > 0 ? pmt * (1 - Math.pow(1 + iRate, -restantes)) / iRate : 0;
 
-    // Receitas do Diário + Viagens
     let fatLiqTotal = 0;
     const pracasMap = {
       Polo: { dias: 0, lucro: 0, km: 0, horas: 0, corridas: 0 },
@@ -1210,7 +1173,6 @@
 
     const sobraAmort = fatLiqTotal - custoFixoTotal;
 
-    // Atualiza Top Cards Dashboard
     document.getElementById('d-fat-mes').textContent = fmtBRL(fatLiqTotal);
     document.getElementById('d-custo-fixo').textContent = fmtBRL(custoFixoTotal);
     const sobraEl = document.getElementById('d-sobra');
@@ -1219,11 +1181,9 @@
     document.getElementById('d-juros-econ').textContent = fmtBRL(jurosEconTotal);
     document.getElementById('d-pct-quit').textContent = pctQuit.toFixed(1).replace('.', ',') + '%';
 
-    // Data prevista quitação (base 2027-01 + restantes meses)
     const dt = new Date(2027, 0 + restantes, 16);
     document.getElementById('d-data-quit').textContent = dt.toLocaleDateString('pt-BR');
 
-    // Atualiza Campos Configurações
     document.getElementById('cfg-parcela').textContent = fmtBRL(pmt);
     document.getElementById('cfg-juros').textContent = c.juros.toFixed(2).replace('.', ',') + '%';
     document.getElementById('cfg-prazo').textContent = n;
@@ -1237,7 +1197,6 @@
     document.getElementById('m-estrada').textContent = 'R$ ' + c.metaEstrada;
     document.getElementById('m-remanso').textContent = 'R$ ' + c.metaRemanso;
 
-    // Simulador
     const simN = Math.min(restantes, c.simAntecipar);
     document.getElementById('sim-n').textContent = simN;
     let custoSim = 0, econSim = 0;
@@ -1254,13 +1213,11 @@
     document.getElementById('sim-econ').textContent = fmtBRL(econSim);
     document.getElementById('sim-texto').textContent = `Parcela-alvo: nº ${Math.max(1, n - totalQuitadas - simN)} • Meses adiantados: ${simN}`;
 
-    // Progresso
     document.getElementById('prog-label').textContent = `${totalQuitadas} de ${n} parcelas`;
     document.getElementById('prog-bar').style.width = pctQuit + '%';
     document.getElementById('p-pago').textContent = fmtBRL(valorPagoReal);
     document.getElementById('p-saldo').textContent = fmtBRL(saldoDevedorEst);
 
-    // Lista Diário
     const dList = document.getElementById('diario-list');
     dList.innerHTML = appState.diario.map(item => `
       <div class="card" style="padding:10px 12px;display:flex;justify-content:space-between;align-items:center;">
@@ -1273,7 +1230,6 @@
       </div>
     `).join('');
 
-    // Lista Viagens
     const vList = document.getElementById('viagens-list');
     vList.innerHTML = appState.viagens.map(v => `
       <div class="card" style="padding:10px 12px;display:flex;justify-content:space-between;align-items:center;">
@@ -1286,7 +1242,6 @@
       </div>
     `).join('');
 
-    // Aba Amortização (Lista das parcelas)
     document.getElementById('a-frente').textContent = pagasFrente;
     document.getElementById('a-tras').textContent = antecTras;
     document.getElementById('a-econ').textContent = fmtBRL(jurosEconTotal);
@@ -1296,7 +1251,6 @@
     for (let k = 1; k <= n; k++) {
       const st = appState.parcelasStatus[k] || 'ABERTO';
       const vp = pmt / Math.pow(1 + iRate, k - 1);
-      const econ = pmt - vp;
       const cls = st === 'PAGO' ? 'pago' : (st === 'ANTECIPADO' ? 'antecipado' : '');
       pHtml += `
         <div class="parc-item ${cls}">
@@ -1313,7 +1267,6 @@
     }
     pCont.innerHTML = pHtml;
 
-    // Aba Análise de Praças
     const pStats = document.getElementById('pracas-stats');
     pStats.innerHTML = Object.keys(pracasMap).map(nome => {
       const d = pracasMap[nome];
@@ -1345,15 +1298,12 @@
   }
 
   function exportAllCSV() {
-    let csv = 'Tipo;Data;Praca_ou_Rota;Bruto;Descontos;Lucro_Limpo;KM;Horas;Corridas
-';
+    let csv = 'Tipo;Data;Praca_ou_Rota;Bruto;Descontos;Lucro_Limpo;KM;Horas;Corridas\n';
     appState.diario.forEach(d => {
-      csv += `Diario;${d.date};${d.praca};${d.bruto.toFixed(2)};${(d.taxas+d.recarga+d.pista).toFixed(2)};${d.lucro.toFixed(2)};${d.km};${d.horas};${d.corridas}
-`;
+      csv += `Diario;${d.date};${d.praca};${d.bruto.toFixed(2)};${(d.taxas + d.recarga + d.pista).toFixed(2)};${d.lucro.toFixed(2)};${d.km};${d.horas};${d.corridas}\n`;
     });
     appState.viagens.forEach(v => {
-      csv += `Viagem;${v.date};${v.rota};${v.bruto.toFixed(2)};${(v.recarga+v.outros).toFixed(2)};${v.lucro.toFixed(2)};${v.km};0;1
-`;
+      csv += `Viagem;${v.date};${v.rota};${v.bruto.toFixed(2)};${(v.recarga + v.outros).toFixed(2)};${v.lucro.toFixed(2)};${v.km};0;1\n`;
     });
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const a = document.createElement('a');
