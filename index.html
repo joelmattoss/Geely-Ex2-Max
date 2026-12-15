@@ -113,51 +113,16 @@
   .tc-lbl { font-size: 0.7rem; color: var(--muted); font-weight: 800; }
   .tc-val { font-size: 1.25rem; font-weight: 900; margin-top: 2px; }
 
-  /* Interactive Stepper Rows */
-  .param-row {
+  /* Platform Breakdown Row */
+  .plat-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 9px 0;
-    border-bottom: 1px solid rgba(46, 64, 102, 0.5);
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(46, 64, 102, 0.4);
+    font-size: 0.85rem;
   }
-  .param-row:last-child { border-bottom: none; padding-bottom: 0; }
-  .param-name { font-size: 0.84rem; font-weight: 700; color: var(--text); }
-  .param-hint { font-size: 0.7rem; color: var(--muted); display: block; }
-  .stepper { display: flex; align-items: center; gap: 6px; }
-  .step-btn {
-    background: var(--surface-2);
-    border: 1.5px solid var(--border);
-    color: var(--text);
-    min-width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    font-size: 0.95rem;
-    font-weight: 900;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0 8px;
-  }
-  .step-btn:active { transform: scale(0.94); background: var(--surface-3); }
-  .step-btn.ylw { border-color: rgba(250, 204, 21, 0.5); color: var(--yellow); }
-  .step-val {
-    min-width: 82px;
-    text-align: center;
-    font-size: 0.92rem;
-    font-weight: 900;
-    color: var(--yellow);
-    background: var(--yellow-bg);
-    padding: 6px 8px;
-    border-radius: 8px;
-    cursor: pointer;
-  }
-  .calc-val {
-    font-size: 0.92rem;
-    font-weight: 800;
-    color: var(--primary);
-  }
+  .plat-row:last-child { border-bottom: none; padding-bottom: 0; }
 
   /* Grids & Option Buttons */
   .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
@@ -170,16 +135,43 @@
     color: var(--text);
     padding: 10px 6px;
     border-radius: 11px;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-weight: 800;
     text-align: center;
     cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .opt-btn:active { transform: scale(0.96); }
   .opt-btn.active { background: var(--primary-bg); border-color: var(--primary); color: var(--primary); }
   .opt-btn.active-green { background: var(--green-bg); border-color: var(--green); color: var(--green); }
   .opt-btn.active-purple { background: var(--purple-bg); border-color: var(--purple); color: var(--purple); }
+  .opt-btn.active-yellow { background: var(--yellow-bg); border-color: var(--yellow); color: var(--yellow); }
   .opt-btn small { display: block; font-size: 0.66rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
+
+  /* Custom App Input */
+  .custom-app-box {
+    display: none;
+    margin-bottom: 10px;
+    background: var(--surface-2);
+    border: 1.5px solid var(--yellow);
+    border-radius: 11px;
+    padding: 8px 10px;
+  }
+  .custom-app-box.show { display: block; animation: fadeIn 0.15s ease; }
+  .custom-app-input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--yellow);
+    font-size: 0.95rem;
+    font-weight: 800;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .custom-app-input::placeholder { color: rgba(250, 204, 21, 0.45); font-weight: 600; }
 
   /* Field Box + Numpad */
   .field-box {
@@ -240,37 +232,6 @@
   }
   .primary-action:active { transform: scale(0.98); }
 
-  /* Parcela Row in Amortizacao */
-  .parc-item {
-    background: var(--surface-2);
-    border-radius: 11px;
-    padding: 10px 12px;
-    margin-bottom: 8px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-left: 4px solid var(--border);
-  }
-  .parc-item.pago { border-left-color: var(--primary); opacity: 0.85; }
-  .parc-item.antecipado { border-left-color: var(--green); background: rgba(34, 197, 94, 0.08); }
-  .parc-actions { display: flex; gap: 6px; }
-  .p-btn {
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--muted);
-    padding: 7px 10px;
-    border-radius: 8px;
-    font-size: 0.72rem;
-    font-weight: 800;
-    cursor: pointer;
-  }
-  .p-btn.on-pago { background: var(--primary); color: #082f49; border-color: var(--primary); }
-  .p-btn.on-ant { background: var(--green); color: #052e16; border-color: var(--green); }
-
-  /* Progress Bar */
-  .pbar { width: 100%; height: 10px; background: var(--bg); border-radius: 99px; overflow: hidden; margin-top: 6px; }
-  .pfill { height: 100%; background: var(--green); transition: width 0.25s; }
-
   /* Bottom Nav (5 Abas da Planilha) */
   nav {
     position: fixed;
@@ -299,25 +260,6 @@
   .nav-btn.active { color: var(--primary); }
   .nav-ico { font-size: 1.15rem; }
 
-  /* Modal Numpad for Direct Parameter Edit */
-  .modal-bg {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.75);
-    z-index: 90;
-    display: none;
-    align-items: flex-end;
-    justify-content: center;
-  }
-  .modal-sheet {
-    background: var(--surface);
-    width: 100%;
-    max-width: 540px;
-    border-top-left-radius: 20px;
-    border-top-right-radius: 20px;
-    padding: 16px;
-    border-top: 1px solid var(--border);
-  }
   .toast {
     position: fixed;
     top: 64px;
@@ -352,14 +294,13 @@
   <div id="manual-box" class="card yellow-zone" style="display:none;">
     <div class="sec-title"><span>📖 Como Usar o App GELY X EX2</span><button onclick="toggleManual()" style="background:none;border:none;color:var(--red);font-weight:800;cursor:pointer;">Fechar ✕</button></div>
     <div style="font-size:0.8rem;line-height:1.5;color:var(--text);">
-      <p style="margin:0 0 6px 0;"><strong style="color:var(--yellow);">🟨 Botões Amarelos = Você edita:</strong> Toque nos botões <strong>- / +</strong> ou direto no número amarelo para abrir o teclado na tela.</p>
-      <p style="margin:0 0 6px 0;"><strong style="color:var(--primary);">🟦 Valores Azuis/Brancos = Calculados:</strong> O sistema calcula automaticamente o valor financiado, metas, lucro limpo e datas.</p>
+      <p style="margin:0 0 6px 0;"><strong style="color:var(--yellow);">🟨 Botões Amarelos = Você edita:</strong> Toque nos campos ou no botão <strong>✏️ Outro App</strong> para digitar o nome da plataforma do dia.</p>
+      <p style="margin:0 0 6px 0;"><strong style="color:var(--primary);">🟦 Valores Azuis/Brancos = Calculados:</strong> O sistema separa o lucro por plataforma automaticamente.</p>
     </div>
   </div>
 
   <!-- ABA 1: DASHBOARD -->
   <div id="tab-dashboard" class="tab-view active">
-    <!-- Top Cards omitted for brevity in response display, full logic included in script -->
     <div class="top-cards">
       <div class="top-card">
         <div class="tc-lbl">💰 FATURADO LÍQ. (MÊS)</div>
@@ -386,6 +327,14 @@
           <div class="tc-lbl">CONTRATO QUITADO</div>
           <div class="tc-val" style="color:var(--green);" id="d-pct-quit">0,0%</div>
         </div>
+      </div>
+    </div>
+
+    <!-- LUCRO POR PLATAFORMA / FORMA -->
+    <div class="card">
+      <div class="sec-title"><span>📊 Lucro Líquido por Plataforma</span><span class="tag-calc">RESUMO</span></div>
+      <div id="plat-summary">
+        <div style="font-size:0.8rem;color:var(--muted);">Nenhum lançamento registrado ainda.</div>
       </div>
     </div>
   </div>
@@ -427,12 +376,21 @@
         <button class="opt-btn" onclick="setDPraca('Misto', this)">🔀 Misto</button>
       </div>
 
-      <!-- Métodos de Pagamento -->
-      <div style="font-size:0.7rem;color:var(--muted);font-weight:800;margin-bottom:4px;">FORMA DE PAGAMENTO</div>
-      <div class="grid-3" id="d-pag-grp" style="margin-bottom:10px;">
-        <button class="opt-btn active" onclick="setDPag('App', this)">📱 App</button>
+      <!-- PLATAFORMA / FORMA DE RECEBIMENTO -->
+      <div style="font-size:0.7rem;color:var(--muted);font-weight:800;margin-bottom:4px;">PLATAFORMA / RECEBIMENTO</div>
+      <div class="grid-3" id="d-pag-grp" style="margin-bottom:8px;">
+        <button class="opt-btn active" onclick="setDPag('Uber', this)">🖤 Uber</button>
+        <button class="opt-btn" onclick="setDPag('99', this)">💛 99</button>
+        <button class="opt-btn" onclick="setDPag('inDrive', this)">💚 inDrive</button>
+        <button class="opt-btn" id="btn-custom-app" onclick="setDPag('CUSTOM', this)">✏️ Outro App</button>
         <button class="opt-btn" onclick="setDPag('Dinheiro', this)">💵 Dinheiro</button>
         <button class="opt-btn" onclick="setDPag('Misto', this)">🔀 Misto</button>
+      </div>
+
+      <!-- CAMPO EDITÁVEL PARA NOME DO TERCEIRO APP -->
+      <div id="custom-app-wrapper" class="custom-app-box">
+        <div style="font-size:0.65rem;color:var(--yellow);font-weight:800;margin-bottom:3px;">NOME DA PLATAFORMA DO DIA:</div>
+        <input type="text" id="custom-app-name" class="custom-app-input" placeholder="Ex: Maxim, Garupa, Particular..." oninput="updateCustomAppLabel(this.value)">
       </div>
 
       <div class="grid-2" style="margin-bottom:8px;">
@@ -494,6 +452,11 @@
     </div>
   </div>
 
+  <!-- ABAS PLACEHOLDER PARA NAVEGAÇÃO -->
+  <div id="tab-viagens" class="tab-view"><div class="card"><div class="sec-title"><span>🛣️ Viagens</span></div><p style="font-size:0.85rem;color:var(--muted);">Módulo de viagens pronto para integração.</p></div></div>
+  <div id="tab-amort" class="tab-view"><div class="card"><div class="sec-title"><span>⚡ Amortização</span></div><p style="font-size:0.85rem;color:var(--muted);">Módulo de amortização pronto para integração.</p></div></div>
+  <div id="tab-pracas" class="tab-view"><div class="card"><div class="sec-title"><span>🏆 Ranking de Praças</span></div><p style="font-size:0.85rem;color:var(--muted);">Módulo de praças pronto para integração.</p></div></div>
+
   <nav>
     <button class="nav-btn active" onclick="goTab('dashboard', this)"><span class="nav-ico">📊</span>Painel</button>
     <button class="nav-btn" onclick="goTab('diario', this)"><span class="nav-ico">🧭</span>Diário</button>
@@ -512,13 +475,100 @@
     viagens: []
   };
 
-  let dForm = { offset: 0, status: 'SIM', praca: 'Polo', pagamento: 'App', bruto: '0', taxas: '0', recarga: '0', pista: '0', bonus: '0', km: '0', corridas: '0' };
+  let dForm = {
+    offset: 0,
+    status: 'SIM',
+    praca: 'Polo',
+    pagamento: 'Uber',
+    customApp: '',
+    bruto: '0',
+    taxas: '0',
+    recarga: '0',
+    pista: '0',
+    bonus: '0',
+    km: '0',
+    corridas: '0'
+  };
   let activeDField = 'bruto';
+
+  function toggleManual() {
+    const box = document.getElementById('manual-box');
+    box.style.display = box.style.display === 'none' ? 'block' : 'none';
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    setTimeout(() => { t.style.display = 'none'; }, 2200);
+  }
+
+  function initDates() {
+    for (let i = 0; i <= 3; i++) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const el = document.getElementById('dd-' + i);
+      if (el) el.textContent = d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+    }
+  }
+
+  function setDDate(offset, btn) {
+    dForm.offset = offset;
+    document.querySelectorAll('#d-date-grp .opt-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function setDStatus(st, btn) {
+    dForm.status = st;
+    document.querySelectorAll('#d-status-grp .opt-btn').forEach(b => b.classList.remove('active-green'));
+    btn.classList.add('active-green');
+  }
+
+  function setDPraca(pr, btn) {
+    dForm.praca = pr;
+    document.querySelectorAll('#d-praca-grp .opt-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
 
   function setDPag(p, btn) {
     dForm.pagamento = p;
-    document.querySelectorAll('#d-pag-grp .opt-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
+    document.querySelectorAll('#d-pag-grp .opt-btn').forEach(b => {
+      b.classList.remove('active', 'active-yellow');
+    });
+
+    const wrapper = document.getElementById('custom-app-wrapper');
+    const input = document.getElementById('custom-app-name');
+
+    if (p === 'CUSTOM') {
+      btn.classList.add('active-yellow');
+      wrapper.classList.add('show');
+      input.focus();
+    } else {
+      btn.classList.add('active');
+      wrapper.classList.remove('show');
+    }
+  }
+
+  function updateCustomAppLabel(val) {
+    dForm.customApp = val;
+    const btn = document.getElementById('btn-custom-app');
+    btn.textContent = val.trim() ? '✏️ ' + val.trim() : '✏️ Outro App';
+  }
+
+  function presetDiario(tipo) {
+    if (tipo === 'polo') {
+      dForm.praca = 'Polo';
+      dForm.bruto = '520';
+      dForm.km = '240';
+      dForm.corridas = '28';
+    } else if (tipo === 'remanso') {
+      dForm.praca = 'Remanso';
+      dForm.bruto = '130';
+      dForm.km = '55';
+      dForm.corridas = '10';
+    }
+    renderDForm();
+    showToast('Atalho aplicado!');
   }
 
   function selectDField(f) {
@@ -549,6 +599,17 @@
   }
 
   function saveDiario() {
+    let plataformaFinal = dForm.pagamento;
+    if (dForm.pagamento === 'CUSTOM') {
+      const nomeDigitado = document.getElementById('custom-app-name').value.trim();
+      if (!nomeDigitado) {
+        alert('Digite o nome da plataforma no campo amarelo antes de salvar.');
+        document.getElementById('custom-app-name').focus();
+        return;
+      }
+      plataformaFinal = nomeDigitado;
+    }
+
     const bruto = parseFloat(dForm.bruto) || 0;
     const taxas = parseFloat(dForm.taxas) || 0;
     const recarga = parseFloat(dForm.recarga) || 0;
@@ -556,12 +617,15 @@
     const bonus = parseFloat(dForm.bonus) || 0;
     const lucro = (bruto - taxas) - recarga - pista + bonus;
 
+    const targetDate = new Date();
+    targetDate.setDate(targetDate.getDate() + dForm.offset);
+
     appState.diario.unshift({
       id: Date.now(),
-      date: new Date().toISOString().split('T')[0],
+      date: targetDate.toISOString().split('T')[0],
       status: dForm.status,
       praca: dForm.praca,
-      pagamento: dForm.pagamento,
+      pagamento: plataformaFinal,
       bruto, taxas, recarga, pista, bonus, lucro,
       km: parseFloat(dForm.km) || 0,
       corridas: parseInt(dForm.corridas) || 0
@@ -570,7 +634,50 @@
     localStorage.setItem('gely_x_ex2_v1', JSON.stringify(appState));
     dForm = { ...dForm, bruto: '0', taxas: '0', recarga: '0', pista: '0', bonus: '0', km: '0', corridas: '0' };
     renderDForm();
-    alert('Dia registrado com sucesso!');
+    updateDashboard();
+    showToast('✅ Salvo em ' + plataformaFinal + '!');
+  }
+
+  function updateDashboard() {
+    const custoFixo = appState.cfg.parcela + appState.cfg.seguro + appState.cfg.manut + appState.cfg.recargaFixa;
+    const totalLucro = appState.diario.reduce((acc, item) => acc + (item.lucro || 0), 0);
+    const sobra = totalLucro - custoFixo;
+
+    document.getElementById('d-fat-mes').textContent = totalLucro.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    document.getElementById('d-custo-fixo').textContent = custoFixo.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+    const elSobra = document.getElementById('d-sobra');
+    elSobra.textContent = sobra.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    elSobra.style.color = sobra >= 0 ? 'var(--green)' : 'var(--red)';
+
+    // Agrupamento por Plataforma
+    const porPlat = {};
+    appState.diario.forEach(item => {
+      const key = item.pagamento || 'Outros';
+      if (!porPlat[key]) porPlat[key] = { lucro: 0, corridas: 0 };
+      porPlat[key].lucro += item.lucro || 0;
+      porPlat[key].corridas += item.corridas || 0;
+    });
+
+    const summaryEl = document.getElementById('plat-summary');
+    const chaves = Object.keys(porPlat);
+    if (chaves.length === 0) {
+      summaryEl.innerHTML = '<div style="font-size:0.8rem;color:var(--muted);">Nenhum lançamento registrado ainda.</div>';
+    } else {
+      summaryEl.innerHTML = chaves
+        .sort((a, b) => porPlat[b].lucro - porPlat[a].lucro)
+        .map(k => `
+          <div class="plat-row">
+            <div>
+              <strong style="color:var(--text);">${k}</strong>
+              <span style="font-size:0.72rem;color:var(--muted);margin-left:6px;">(${porPlat[k].corridas} corr.)</span>
+            </div>
+            <strong style="color:${porPlat[k].lucro >= 0 ? 'var(--green)' : 'var(--red)'};">
+              ${porPlat[k].lucro.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+            </strong>
+          </div>
+        `).join('');
+    }
   }
 
   function goTab(tab, btn) {
@@ -578,9 +685,12 @@
     document.getElementById('tab-' + tab).classList.add('active');
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
+    if (tab === 'dashboard') updateDashboard();
   }
 
+  initDates();
   renderDForm();
+  updateDashboard();
 </script>
 </body>
 </html>
