@@ -1,696 +1,649 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0b1120">
-<title>GELY X EX2 • Painel de Controle</title>
-<style>
-  :root {
-    --bg: #0b1120;
-    --surface: #131c31;
-    --surface-2: #1c2842;
-    --surface-3: #253454;
-    --border: #2e4066;
-    --text: #f8fafc;
-    --muted: #94a3b8;
-    --primary: #38bdf8;
-    --primary-bg: rgba(56, 189, 248, 0.15);
-    --yellow: #facc15;
-    --yellow-bg: rgba(250, 204, 21, 0.15);
-    --green: #22c55e;
-    --green-bg: rgba(34, 197, 94, 0.15);
-    --red: #ef4444;
-    --red-bg: rgba(239, 68, 68, 0.15);
-    --purple: #a855f7;
-    --purple-bg: rgba(168, 85, 247, 0.15);
-    --radius: 14px;
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
-  body {
-    margin: 0;
-    padding: 0 0 88px 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-  }
-  header {
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    background: rgba(11, 17, 32, 0.95);
-    backdrop-filter: blur(10px);
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .brand { font-size: 1.15rem; font-weight: 900; letter-spacing: -0.4px; display: flex; align-items: center; gap: 8px; }
-  .brand span { color: var(--primary); }
-  .sub-brand { font-size: 0.7rem; color: var(--muted); display: block; font-weight: 600; }
-  .help-pill {
-    background: var(--yellow-bg);
-    color: var(--yellow);
-    border: 1px solid rgba(250, 204, 21, 0.4);
-    border-radius: 20px;
-    padding: 5px 10px;
-    font-size: 0.72rem;
-    font-weight: 800;
-    cursor: pointer;
-  }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Financeiro - GEELY EX2 MAX</title>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --card-bg: #1e293b;
+            --card-border: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-blue: #38bdf8;
+            --accent-green: #22c55e;
+            --accent-amber: #f59e0b;
+            --accent-purple: #a855f7;
+            --danger: #ef4444;
+        }
 
-  .container { max-width: 600px; margin: 0 auto; padding: 12px; }
-  .tab-view { display: none; }
-  .tab-view.active { display: block; animation: fadeIn 0.16s ease; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
 
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 14px;
-    margin-bottom: 12px;
-  }
-  .card.yellow-zone { border-color: rgba(250, 204, 21, 0.45); }
-  .card.purple-zone { border-color: rgba(168, 85, 247, 0.5); }
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            padding: 16px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
 
-  .sec-title {
-    font-size: 0.76rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--muted);
-    font-weight: 800;
-    margin-bottom: 10px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .tag-edit {
-    background: var(--yellow-bg);
-    color: var(--yellow);
-    padding: 2px 7px;
-    border-radius: 6px;
-    font-size: 0.65rem;
-    font-weight: 800;
-  }
-  .tag-calc {
-    background: var(--surface-3);
-    color: var(--muted);
-    padding: 2px 7px;
-    border-radius: 6px;
-    font-size: 0.65rem;
-    font-weight: 700;
-  }
+        /* Cabeçalho com Imagem do Veículo */
+        .header-card {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
 
-  /* 5 Top Cards from Dashboard */
-  .top-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
-  .top-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
-  .top-card.wide { grid-column: span 2; display: flex; justify-content: space-between; align-items: center; }
-  .tc-lbl { font-size: 0.7rem; color: var(--muted); font-weight: 800; }
-  .tc-val { font-size: 1.25rem; font-weight: 900; margin-top: 2px; }
+        .car-banner {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+            background-color: #cbd5e1;
+        }
 
-  /* Platform Breakdown Row */
-  .plat-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 8px 0;
-    border-bottom: 1px solid rgba(46, 64, 102, 0.4);
-    font-size: 0.85rem;
-  }
-  .plat-row:last-child { border-bottom: none; padding-bottom: 0; }
+        .header-info {
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
 
-  /* Grids & Option Buttons */
-  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+        .header-info h1 {
+            font-size: 1.4rem;
+            letter-spacing: 0.5px;
+            color: var(--accent-blue);
+        }
 
-  .opt-btn {
-    background: var(--surface-2);
-    border: 1.5px solid var(--border);
-    color: var(--text);
-    padding: 10px 6px;
-    border-radius: 11px;
-    font-size: 0.78rem;
-    font-weight: 800;
-    text-align: center;
-    cursor: pointer;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .opt-btn:active { transform: scale(0.96); }
-  .opt-btn.active { background: var(--primary-bg); border-color: var(--primary); color: var(--primary); }
-  .opt-btn.active-green { background: var(--green-bg); border-color: var(--green); color: var(--green); }
-  .opt-btn.active-purple { background: var(--purple-bg); border-color: var(--purple); color: var(--purple); }
-  .opt-btn.active-yellow { background: var(--yellow-bg); border-color: var(--yellow); color: var(--yellow); }
-  .opt-btn small { display: block; font-size: 0.66rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
+        .header-info span {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            background: rgba(56, 189, 248, 0.1);
+            padding: 4px 10px;
+            border-radius: 20px;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
 
-  /* Custom App Input */
-  .custom-app-box {
-    display: none;
-    margin-bottom: 10px;
-    background: var(--surface-2);
-    border: 1.5px solid var(--yellow);
-    border-radius: 11px;
-    padding: 8px 10px;
-  }
-  .custom-app-box.show { display: block; animation: fadeIn 0.15s ease; }
-  .custom-app-input {
-    width: 100%;
-    background: transparent;
-    border: none;
-    color: var(--yellow);
-    font-size: 0.95rem;
-    font-weight: 800;
-    outline: none;
-    user-select: text;
-    -webkit-user-select: text;
-  }
-  .custom-app-input::placeholder { color: rgba(250, 204, 21, 0.45); font-weight: 600; }
+        /* Resumo Geral do Lançamento Atual */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
 
-  /* Field Box + Numpad */
-  .field-box {
-    background: var(--surface-2);
-    border: 2px solid var(--border);
-    border-radius: 11px;
-    padding: 9px 10px;
-    cursor: pointer;
-  }
-  .field-box.active { border-color: var(--yellow); background: var(--yellow-bg); }
-  .f-lbl { font-size: 0.68rem; color: var(--muted); font-weight: 800; text-transform: uppercase; }
-  .f-val { font-size: 1.15rem; font-weight: 900; margin-top: 2px; }
-  .field-box.active .f-val { color: var(--yellow); }
+        .summary-box {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 14px;
+            text-align: center;
+        }
 
-  .quick-chips { display: flex; gap: 6px; overflow-x: auto; margin: 10px 0; padding-bottom: 2px; }
-  .q-chip {
-    flex: 1;
-    min-width: 58px;
-    background: var(--bg);
-    border: 1px solid var(--yellow);
-    color: var(--yellow);
-    padding: 9px 4px;
-    border-radius: 9px;
-    font-size: 0.8rem;
-    font-weight: 800;
-    text-align: center;
-    cursor: pointer;
-  }
-  .q-chip:active { background: var(--yellow); color: #000; }
+        .summary-box small {
+            display: block;
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
 
-  .numpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  .n-key {
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    color: var(--text);
-    height: 46px;
-    border-radius: 10px;
-    font-size: 1.25rem;
-    font-weight: 800;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-  }
-  .n-key:active { background: var(--surface-3); transform: scale(0.96); }
+        .summary-box strong {
+            font-size: 1.25rem;
+        }
 
-  .primary-action {
-    width: 100%;
-    background: var(--green);
-    color: #052e16;
-    border: none;
-    border-radius: 12px;
-    padding: 14px;
-    font-size: 0.98rem;
-    font-weight: 900;
-    cursor: pointer;
-    margin-top: 10px;
-  }
-  .primary-action:active { transform: scale(0.98); }
+        .val-total { color: var(--accent-blue); }
+        .val-cash { color: var(--accent-green); }
+        .val-digital { color: var(--accent-purple); }
+        .val-net { color: var(--accent-amber); }
 
-  /* Bottom Nav (5 Abas da Planilha) */
-  nav {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: rgba(11, 17, 32, 0.98);
-    border-top: 1px solid var(--border);
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    padding: 7px 2px 11px 2px;
-    z-index: 60;
-  }
-  .nav-btn {
-    background: none;
-    border: none;
-    color: var(--muted);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    font-size: 0.65rem;
-    font-weight: 800;
-    cursor: pointer;
-  }
-  .nav-btn.active { color: var(--primary); }
-  .nav-ico { font-size: 1.15rem; }
+        /* Seção de Data e KM */
+        .meta-bar {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 14px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
 
-  .toast {
-    position: fixed;
-    top: 64px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: var(--green);
-    color: #052e16;
-    font-weight: 900;
-    padding: 9px 16px;
-    border-radius: 99px;
-    font-size: 0.82rem;
-    z-index: 100;
-    display: none;
-  }
-</style>
+        .input-group label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
+        .input-group input {
+            width: 100%;
+            background-color: #0f172a;
+            border: 1px solid var(--card-border);
+            color: var(--text-main);
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+        }
+
+        /* Blocos Individuais por Plataforma */
+        .section-title {
+            font-size: 1rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .platforms-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .platform-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            padding: 16px;
+            transition: transform 0.15s ease;
+        }
+
+        .platform-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .platform-name {
+            font-weight: 700;
+            font-size: 1.05rem;
+        }
+
+        .platform-subtotal {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--accent-blue);
+        }
+
+        .badge-uber { border-top: 4px solid #ffffff; }
+        .badge-99 { border-top: 4px solid #facc15; }
+        .badge-indrive { border-top: 4px solid #a3e635; }
+        .badge-estrada { border-top: 4px solid #38bdf8; }
+        .badge-outros { border-top: 4px solid #c084fc; }
+
+        .payment-row {
+            display: grid;
+            grid-template-columns: 85px 1fr;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .payment-row label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .payment-row input {
+            width: 100%;
+            background-color: #0f172a;
+            border: 1px solid var(--card-border);
+            color: var(--text-main);
+            padding: 8px 10px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            text-align: right;
+        }
+
+        .payment-row input:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+        }
+
+        /* Botões */
+        .actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 20px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: opacity 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .btn-save {
+            background-color: var(--accent-green);
+            color: #052e16;
+            flex: 2;
+        }
+
+        .btn-export {
+            background-color: var(--accent-blue);
+            color: #082f49;
+            flex: 1;
+        }
+
+        .btn-clear {
+            background-color: var(--card-border);
+            color: var(--text-main);
+        }
+
+        /* Histórico */
+        .history-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            padding: 16px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 10px 8px;
+            text-align: left;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        th {
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .btn-del {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+        }
+    </style>
 </head>
 <body>
 
-<header>
-  <div>
-    <div class="brand">🚗 <span>GELY X EX2</span></div>
-    <span class="sub-brand">Painel de Controle • Amortização • Operação</span>
-  </div>
-  <button class="help-pill" onclick="toggleManual()">📖 Guia Didático</button>
-</header>
-
-<div id="toast" class="toast">Atualizado!</div>
-
-<div class="container">
-
-  <!-- GUIA DIDÁTICO COLAPSÁVEL -->
-  <div id="manual-box" class="card yellow-zone" style="display:none;">
-    <div class="sec-title"><span>📖 Como Usar o App GELY X EX2</span><button onclick="toggleManual()" style="background:none;border:none;color:var(--red);font-weight:800;cursor:pointer;">Fechar ✕</button></div>
-    <div style="font-size:0.8rem;line-height:1.5;color:var(--text);">
-      <p style="margin:0 0 6px 0;"><strong style="color:var(--yellow);">🟨 Botões Amarelos = Você edita:</strong> Toque nos campos ou no botão <strong>✏️ Outro App</strong> para digitar o nome da plataforma do dia.</p>
-      <p style="margin:0 0 6px 0;"><strong style="color:var(--primary);">🟦 Valores Azuis/Brancos = Calculados:</strong> O sistema separa o lucro por plataforma automaticamente.</p>
-    </div>
-  </div>
-
-  <!-- ABA 1: DASHBOARD -->
-  <div id="tab-dashboard" class="tab-view active">
-    <div class="top-cards">
-      <div class="top-card">
-        <div class="tc-lbl">💰 FATURADO LÍQ. (MÊS)</div>
-        <div class="tc-val" style="color:var(--primary);" id="d-fat-mes">R$ 0,00</div>
-      </div>
-      <div class="top-card">
-        <div class="tc-lbl">💸 CUSTO FIXO (MÊS)</div>
-        <div class="tc-val" style="color:var(--text);" id="d-custo-fixo">R$ 3.166,81</div>
-      </div>
-      <div class="top-card">
-        <div class="tc-lbl">🟢 SOBRA P/ AMORTIZAR</div>
-        <div class="tc-val" id="d-sobra">-R$ 3.166,81</div>
-      </div>
-      <div class="top-card">
-        <div class="tc-lbl">🎯 JUROS ECONOMIZADOS</div>
-        <div class="tc-val" style="color:var(--green);" id="d-juros-econ">R$ 0,00</div>
-      </div>
-      <div class="top-card wide">
-        <div>
-          <div class="tc-lbl">⚡ QUITAÇÃO PREVISTA</div>
-          <div class="tc-val" style="color:var(--yellow);" id="d-data-quit">16/04/2033</div>
-        </div>
-        <div style="text-align:right;">
-          <div class="tc-lbl">CONTRATO QUITADO</div>
-          <div class="tc-val" style="color:var(--green);" id="d-pct-quit">0,0%</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- LUCRO POR PLATAFORMA / FORMA -->
-    <div class="card">
-      <div class="sec-title"><span>📊 Lucro Líquido por Plataforma</span><span class="tag-calc">RESUMO</span></div>
-      <div id="plat-summary">
-        <div style="font-size:0.8rem;color:var(--muted);">Nenhum lançamento registrado ainda.</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ABA 2: DIÁRIO OPERACIONAL -->
-  <div id="tab-diario" class="tab-view">
-    <div class="card">
-      <div class="sec-title"><span>⚡ Atalhos de Turno (1 Toque)</span></div>
-      <div class="grid-2">
-        <button class="opt-btn" style="border-color:var(--primary);" onclick="presetDiario('polo')">
-          🏙️ Polo Firme (10h)<small>Bruto R$ 520 • 240 km • 28 corr.</small>
-        </button>
-        <button class="opt-btn" style="border-color:var(--green);" onclick="presetDiario('remanso')">
-          🏠 Remanso Pico<small>Bruto R$ 130 • 55 km • 10 corr.</small>
-        </button>
-      </div>
-    </div>
-
-    <div class="card yellow-zone">
-      <div class="sec-title"><span>🧭 Lançamento Diário Operacional</span><span class="tag-edit">POR BOTÕES</span></div>
-
-      <div class="grid-4" id="d-date-grp" style="margin-bottom:8px;">
-        <button class="opt-btn active" onclick="setDDate(0, this)">Hoje<small id="dd-0"></small></button>
-        <button class="opt-btn" onclick="setDDate(-1, this)">Ontem<small id="dd-1"></small></button>
-        <button class="opt-btn" onclick="setDDate(-2, this)">-2 Dias<small id="dd-2"></small></button>
-        <button class="opt-btn" onclick="setDDate(-3, this)">-3 Dias<small id="dd-3"></small></button>
-      </div>
-
-      <div class="grid-3" id="d-status-grp" style="margin-bottom:8px;">
-        <button class="opt-btn active-green" onclick="setDStatus('SIM', this)">✅ RODEI (SIM)</button>
-        <button class="opt-btn" onclick="setDStatus('FOLGA', this)">🛌 FOLGA</button>
-        <button class="opt-btn" onclick="setDStatus('MANUTENCAO', this)">🔧 MANUTENÇÃO</button>
-      </div>
-
-      <div class="grid-4" id="d-praca-grp" style="margin-bottom:10px;">
-        <button class="opt-btn active" onclick="setDPraca('Polo', this)">🏙️ Polo</button>
-        <button class="opt-btn" onclick="setDPraca('Remanso', this)">🏠 Remanso</button>
-        <button class="opt-btn" onclick="setDPraca('Estrada', this)">🛣️ Estrada</button>
-        <button class="opt-btn" onclick="setDPraca('Misto', this)">🔀 Misto</button>
-      </div>
-
-      <!-- PLATAFORMA / FORMA DE RECEBIMENTO -->
-      <div style="font-size:0.7rem;color:var(--muted);font-weight:800;margin-bottom:4px;">PLATAFORMA / RECEBIMENTO</div>
-      <div class="grid-3" id="d-pag-grp" style="margin-bottom:8px;">
-        <button class="opt-btn active" onclick="setDPag('Uber', this)">🖤 Uber</button>
-        <button class="opt-btn" onclick="setDPag('99', this)">💛 99</button>
-        <button class="opt-btn" onclick="setDPag('inDrive', this)">💚 inDrive</button>
-        <button class="opt-btn" id="btn-custom-app" onclick="setDPag('CUSTOM', this)">✏️ Outro App</button>
-        <button class="opt-btn" onclick="setDPag('Dinheiro', this)">💵 Dinheiro</button>
-        <button class="opt-btn" onclick="setDPag('Misto', this)">🔀 Misto</button>
-      </div>
-
-      <!-- CAMPO EDITÁVEL PARA NOME DO TERCEIRO APP -->
-      <div id="custom-app-wrapper" class="custom-app-box">
-        <div style="font-size:0.65rem;color:var(--yellow);font-weight:800;margin-bottom:3px;">NOME DA PLATAFORMA DO DIA:</div>
-        <input type="text" id="custom-app-name" class="custom-app-input" placeholder="Ex: Maxim, Garupa, Particular..." oninput="updateCustomAppLabel(this.value)">
-      </div>
-
-      <div class="grid-2" style="margin-bottom:8px;">
-        <div class="field-box active" id="df-bruto" onclick="selectDField('bruto')">
-          <div class="f-lbl">💵 Bruto (R$)</div>
-          <div class="f-val" id="dv-bruto">0,00</div>
-        </div>
-        <div class="field-box" id="df-corridas" onclick="selectDField('corridas')">
-          <div class="f-lbl">🚘 Corridas</div>
-          <div class="f-val" id="dv-corridas">0</div>
-        </div>
-      </div>
-
-      <div class="grid-2" style="margin-bottom:8px;">
-        <div class="field-box" id="df-taxas" onclick="selectDField('taxas')">
-          <div class="f-lbl">📉 Taxas App (R$)</div>
-          <div class="f-val" id="dv-taxas">0,00</div>
-        </div>
-        <div class="field-box" id="df-recarga" onclick="selectDField('recarga')">
-          <div class="f-lbl">⚡ Recarga Elétrica (R$)</div>
-          <div class="f-val" id="dv-recarga">0,00</div>
-        </div>
-      </div>
-
-      <div class="grid-3" style="margin-bottom:8px;">
-        <div class="field-box" id="df-pista" onclick="selectDField('pista')">
-          <div class="f-lbl">🍔 Gastos Pista (R$)</div>
-          <div class="f-val" id="dv-pista">0,00</div>
-        </div>
-        <div class="field-box" id="df-bonus" onclick="selectDField('bonus')">
-          <div class="f-lbl">🎁 Bônus/Dina (R$)</div>
-          <div class="f-val" id="dv-bonus">0,00</div>
-        </div>
-        <div class="field-box" id="df-km" onclick="selectDField('km')">
-          <div class="f-lbl">🛣️ KM Rodado</div>
-          <div class="f-val" id="dv-km">0</div>
-        </div>
-      </div>
-
-      <div class="quick-chips" id="d-chips"></div>
-
-      <!-- Numpad -->
-      <div class="numpad">
-        <button class="n-key" onclick="dKey('1')">1</button>
-        <button class="n-key" onclick="dKey('2')">2</button>
-        <button class="n-key" onclick="dKey('3')">3</button>
-        <button class="n-key" onclick="dKey('4')">4</button>
-        <button class="n-key" onclick="dKey('5')">5</button>
-        <button class="n-key" onclick="dKey('6')">6</button>
-        <button class="n-key" onclick="dKey('7')">7</button>
-        <button class="n-key" onclick="dKey('8')">8</button>
-        <button class="n-key" onclick="dKey('9')">9</button>
-        <button class="n-key" style="color:var(--yellow);" onclick="dKey('.')">,</button>
-        <button class="n-key" onclick="dKey('0')">0</button>
-        <button class="n-key" style="color:var(--red);" onclick="dBack()">⌫</button>
-      </div>
-
-      <button class="primary-action" onclick="saveDiario()">✅ SALVAR NO DIÁRIO</button>
-    </div>
-  </div>
-
-  <!-- ABAS PLACEHOLDER PARA NAVEGAÇÃO -->
-  <div id="tab-viagens" class="tab-view"><div class="card"><div class="sec-title"><span>🛣️ Viagens</span></div><p style="font-size:0.85rem;color:var(--muted);">Módulo de viagens pronto para integração.</p></div></div>
-  <div id="tab-amort" class="tab-view"><div class="card"><div class="sec-title"><span>⚡ Amortização</span></div><p style="font-size:0.85rem;color:var(--muted);">Módulo de amortização pronto para integração.</p></div></div>
-  <div id="tab-pracas" class="tab-view"><div class="card"><div class="sec-title"><span>🏆 Ranking de Praças</span></div><p style="font-size:0.85rem;color:var(--muted);">Módulo de praças pronto para integração.</p></div></div>
-
-  <nav>
-    <button class="nav-btn active" onclick="goTab('dashboard', this)"><span class="nav-ico">📊</span>Painel</button>
-    <button class="nav-btn" onclick="goTab('diario', this)"><span class="nav-ico">🧭</span>Diário</button>
-    <button class="nav-btn" onclick="goTab('viagens', this)"><span class="nav-ico">🛣️</span>Viagens</button>
-    <button class="nav-btn" onclick="goTab('amort', this)"><span class="nav-ico">⚡</span>Amortizar</button>
-    <button class="nav-btn" onclick="goTab('pracas', this)"><span class="nav-ico">🏆</span>Praças</button>
-  </nav>
-
-</div>
-
-<script>
-  let appState = JSON.parse(localStorage.getItem('gely_x_ex2_v1')) || {
-    cfg: { parcela: 2416.81, juros: 0.99, prazo: 78, seguro: 450, manut: 300, recargaFixa: 0, diasBase: 12 },
-    parcelasStatus: {},
-    diario: [],
-    viagens: []
-  };
-
-  let dForm = {
-    offset: 0,
-    status: 'SIM',
-    praca: 'Polo',
-    pagamento: 'Uber',
-    customApp: '',
-    bruto: '0',
-    taxas: '0',
-    recarga: '0',
-    pista: '0',
-    bonus: '0',
-    km: '0',
-    corridas: '0'
-  };
-  let activeDField = 'bruto';
-
-  function toggleManual() {
-    const box = document.getElementById('manual-box');
-    box.style.display = box.style.display === 'none' ? 'block' : 'none';
-  }
-
-  function showToast(msg) {
-    const t = document.getElementById('toast');
-    t.textContent = msg;
-    t.style.display = 'block';
-    setTimeout(() => { t.style.display = 'none'; }, 2200);
-  }
-
-  function initDates() {
-    for (let i = 0; i <= 3; i++) {
-      const d = new Date();
-      d.setDate(d.getDate() - i);
-      const el = document.getElementById('dd-' + i);
-      if (el) el.textContent = d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
-    }
-  }
-
-  function setDDate(offset, btn) {
-    dForm.offset = offset;
-    document.querySelectorAll('#d-date-grp .opt-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-  }
-
-  function setDStatus(st, btn) {
-    dForm.status = st;
-    document.querySelectorAll('#d-status-grp .opt-btn').forEach(b => b.classList.remove('active-green'));
-    btn.classList.add('active-green');
-  }
-
-  function setDPraca(pr, btn) {
-    dForm.praca = pr;
-    document.querySelectorAll('#d-praca-grp .opt-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-  }
-
-  function setDPag(p, btn) {
-    dForm.pagamento = p;
-    document.querySelectorAll('#d-pag-grp .opt-btn').forEach(b => {
-      b.classList.remove('active', 'active-yellow');
-    });
-
-    const wrapper = document.getElementById('custom-app-wrapper');
-    const input = document.getElementById('custom-app-name');
-
-    if (p === 'CUSTOM') {
-      btn.classList.add('active-yellow');
-      wrapper.classList.add('show');
-      input.focus();
-    } else {
-      btn.classList.add('active');
-      wrapper.classList.remove('show');
-    }
-  }
-
-  function updateCustomAppLabel(val) {
-    dForm.customApp = val;
-    const btn = document.getElementById('btn-custom-app');
-    btn.textContent = val.trim() ? '✏️ ' + val.trim() : '✏️ Outro App';
-  }
-
-  function presetDiario(tipo) {
-    if (tipo === 'polo') {
-      dForm.praca = 'Polo';
-      dForm.bruto = '520';
-      dForm.km = '240';
-      dForm.corridas = '28';
-    } else if (tipo === 'remanso') {
-      dForm.praca = 'Remanso';
-      dForm.bruto = '130';
-      dForm.km = '55';
-      dForm.corridas = '10';
-    }
-    renderDForm();
-    showToast('Atalho aplicado!');
-  }
-
-  function selectDField(f) {
-    activeDField = f;
-    document.querySelectorAll('#tab-diario .field-box').forEach(b => b.classList.remove('active'));
-    document.getElementById('df-' + f).classList.add('active');
-  }
-
-  function dKey(k) {
-    let cur = dForm[activeDField];
-    if (k === '.' && cur.includes('.')) return;
-    dForm[activeDField] = (cur === '0' && k !== '.') ? k : cur + k;
-    renderDForm();
-  }
-
-  function dBack() {
-    let cur = dForm[activeDField];
-    dForm[activeDField] = cur.length > 1 ? cur.slice(0, -1) : '0';
-    renderDForm();
-  }
-
-  function renderDForm() {
-    ['bruto', 'taxas', 'recarga', 'pista', 'bonus'].forEach(k => {
-      document.getElementById('dv-' + k).textContent = (parseFloat(dForm[k]) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
-    });
-    document.getElementById('dv-corridas').textContent = dForm.corridas;
-    document.getElementById('dv-km').textContent = dForm.km;
-  }
-
-  function saveDiario() {
-    let plataformaFinal = dForm.pagamento;
-    if (dForm.pagamento === 'CUSTOM') {
-      const nomeDigitado = document.getElementById('custom-app-name').value.trim();
-      if (!nomeDigitado) {
-        alert('Digite o nome da plataforma no campo amarelo antes de salvar.');
-        document.getElementById('custom-app-name').focus();
-        return;
-      }
-      plataformaFinal = nomeDigitado;
-    }
-
-    const bruto = parseFloat(dForm.bruto) || 0;
-    const taxas = parseFloat(dForm.taxas) || 0;
-    const recarga = parseFloat(dForm.recarga) || 0;
-    const pista = parseFloat(dForm.pista) || 0;
-    const bonus = parseFloat(dForm.bonus) || 0;
-    const lucro = (bruto - taxas) - recarga - pista + bonus;
-
-    const targetDate = new Date();
-    targetDate.setDate(targetDate.getDate() + dForm.offset);
-
-    appState.diario.unshift({
-      id: Date.now(),
-      date: targetDate.toISOString().split('T')[0],
-      status: dForm.status,
-      praca: dForm.praca,
-      pagamento: plataformaFinal,
-      bruto, taxas, recarga, pista, bonus, lucro,
-      km: parseFloat(dForm.km) || 0,
-      corridas: parseInt(dForm.corridas) || 0
-    });
-
-    localStorage.setItem('gely_x_ex2_v1', JSON.stringify(appState));
-    dForm = { ...dForm, bruto: '0', taxas: '0', recarga: '0', pista: '0', bonus: '0', km: '0', corridas: '0' };
-    renderDForm();
-    updateDashboard();
-    showToast('✅ Salvo em ' + plataformaFinal + '!');
-  }
-
-  function updateDashboard() {
-    const custoFixo = appState.cfg.parcela + appState.cfg.seguro + appState.cfg.manut + appState.cfg.recargaFixa;
-    const totalLucro = appState.diario.reduce((acc, item) => acc + (item.lucro || 0), 0);
-    const sobra = totalLucro - custoFixo;
-
-    document.getElementById('d-fat-mes').textContent = totalLucro.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-    document.getElementById('d-custo-fixo').textContent = custoFixo.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-
-    const elSobra = document.getElementById('d-sobra');
-    elSobra.textContent = sobra.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-    elSobra.style.color = sobra >= 0 ? 'var(--green)' : 'var(--red)';
-
-    // Agrupamento por Plataforma
-    const porPlat = {};
-    appState.diario.forEach(item => {
-      const key = item.pagamento || 'Outros';
-      if (!porPlat[key]) porPlat[key] = { lucro: 0, corridas: 0 };
-      porPlat[key].lucro += item.lucro || 0;
-      porPlat[key].corridas += item.corridas || 0;
-    });
-
-    const summaryEl = document.getElementById('plat-summary');
-    const chaves = Object.keys(porPlat);
-    if (chaves.length === 0) {
-      summaryEl.innerHTML = '<div style="font-size:0.8rem;color:var(--muted);">Nenhum lançamento registrado ainda.</div>';
-    } else {
-      summaryEl.innerHTML = chaves
-        .sort((a, b) => porPlat[b].lucro - porPlat[a].lucro)
-        .map(k => `
-          <div class="plat-row">
+    <!-- Cabeçalho com Foto do Veículo -->
+    <div class="header-card">
+        <!-- Salve a imagem do carro na mesma pasta com o nome geely-ex2-max.png -->
+        <img src="geely-ex2-max.png" alt="GEELY EX2 MAX" class="car-banner" onerror="this.style.display='none'">
+        <div class="header-info">
             <div>
-              <strong style="color:var(--text);">${k}</strong>
-              <span style="font-size:0.72rem;color:var(--muted);margin-left:6px;">(${porPlat[k].corridas} corr.)</span>
+                <h1>GEELY EX2 MAX</h1>
+                <p style="font-size: 0.85rem; color: var(--text-muted);">Controle Diário por Plataforma e Meio de Pagamento</p>
             </div>
-            <strong style="color:${porPlat[k].lucro >= 0 ? 'var(--green)' : 'var(--red)'};">
-              ${porPlat[k].lucro.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
-            </strong>
-          </div>
-        `).join('');
-    }
-  }
+            <span>100% Elétrico • Gestão Operacional</span>
+        </div>
+    </div>
 
-  function goTab(tab, btn) {
-    document.querySelectorAll('.tab-view').forEach(t => t.classList.remove('active'));
-    document.getElementById('tab-' + tab).classList.add('active');
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    if (tab === 'dashboard') updateDashboard();
-  }
+    <!-- Painel de Resumo Instantâneo -->
+    <div class="summary-grid">
+        <div class="summary-box">
+            <small>Faturamento Bruto</small>
+            <strong class="val-total" id="resBruto">R$ 0,00</strong>
+        </div>
+        <div class="summary-box">
+            <small>Em Dinheiro (Mão)</small>
+            <strong class="val-cash" id="resDinheiro">R$ 0,00</strong>
+        </div>
+        <div class="summary-box">
+            <small>Digital (Pix + Cartão)</small>
+            <strong class="val-digital" id="resDigital">R$ 0,00</strong>
+        </div>
+        <div class="summary-box">
+            <small>Líquido (- Despesas)</small>
+            <strong class="val-net" id="resLiquido">R$ 0,00</strong>
+        </div>
+    </div>
 
-  initDates();
-  renderDForm();
-  updateDashboard();
-</script>
+    <!-- Dados do Turno / Dia -->
+    <div class="meta-bar">
+        <div class="input-group">
+            <label for="dataReg">Data do Registro</label>
+            <input type="date" id="dataReg">
+        </div>
+        <div class="input-group">
+            <label for="kmRodado">KM Rodados no Dia</label>
+            <input type="number" id="kmRodado" placeholder="Ex: 180" step="0.1" oninput="calcularTudo()">
+        </div>
+        <div class="input-group">
+            <label for="despesasDia">Despesas (Recarga/Pedágio/Lanche R$)</label>
+            <input type="number" id="despesasDia" placeholder="0,00" step="0.01" oninput="calcularTudo()">
+        </div>
+    </div>
+
+    <!-- Blocos Individuais por Plataforma -->
+    <h2 class="section-title">Lançamentos por Plataforma</h2>
+    <div class="platforms-grid">
+
+        <!-- UBER -->
+        <div class="platform-card badge-uber">
+            <div class="platform-header">
+                <span class="platform-name">Uber</span>
+                <span class="platform-subtotal" id="sub-uber">R$ 0,00</span>
+            </div>
+            <div class="payment-row">
+                <label>💵 Dinheiro</label>
+                <input type="number" class="val-input" data-plat="uber" data-tipo="dinheiro" placeholder="0,00" step="0.01" oninput="calcularTudo()">
+            </div>
+            <div class="payment-row">
+                <label>💠 Pix</label>
+                <input type="number" class="val-input" data-plat="uber" data-tipo="pix" placeholder="0,00" step="0.01" oninput="calcularTudo()">
+            </div>
+            <div class="payment-row">
+                <label>💳 Cartão/App</label>
+                <input type="number" class="val-input" data-plat="uber" data-tipo="cartao" placeholder="0,00" step="0.01" oninput="calcularTudo()">
+            </div>
+        </div>
+
+        <!-- 99 -->
+        <div class="platform-card badge-99">
+            <div class="platform-header">
+                <span class="platform-name">99</span>
+                <span class="platform-subtotal" id="sub-99">R$ 0,00</span>
+            </div>
+            <div class="payment-row">
+                <label>💵 Dinheiro</label>
+                <input type="number" class="val-input" data-plat="99" data-tipo="dinheiro" placeholder="0,00" step="0.01" oninput="calcularTudo()">
+            </div>
+            <div class="payment-row">
+                <label>💠 Pix</label>
+                <input type="number" class="val-input" data-plat="99" data-tipo="pix" placeholder="0,00" step="0.01" oninput="calcularTudo()">
+            </div>
+            <div class="payment-row">
+                <label>💳 Cartão/App</label>
+                <input type="number" class="val-input" data-plat="99" data-tipo="cartao" placeholder="0,00" step="0.01" oninput="calcularTudo()">
+            </div>
+        </div>
+
+        <!-- ESTRADA / VIAGENS PARTICULARES -->
+        <div class="platform-card badge-estrada">
+            <div class="platform-header">
+                <span class="platform-name">Estrada / Viagem</span>
+                <span class="platform-subtotal" id="sub-estrada">R$ 0,00</span>
+            </div>
+            <div class="payment-row">
+                <label>💵 Dinheiro</label>
+                <input type="number" class="val-input" data-plat="estrada" data-tipo="dinheiro" placeholder="0,00" step="0.01" oninput="calcularTudo()">
+            </div>
+            <div class="payment-row">
+                <label>💠 Pix</label>
+                <input type="number" class="val-input" data-plat="estrada" data-tipo="pix" placeholder="0,00" step="0.01" oninput="calcularTudo()">
+            </div>
+            <div class="payment-row">
+                <label>💳 Cartão</label>
+                <input type="number" class="val-input" data-plat="estrada" data-tipo="cartao" placeholder="0,00" step="0.01" oninput="calcularTudo()">
+            </div>
+        </div>
+
+        <!-- INDRIVE -->
+        <div class="platform-card badge-indrive">
+            <div class="platform-header">
+                <span class="platform-name">inDrive</span>
+                <span class="platform-subtotal" id="sub-indrive">R$ 0,00</span>
+            </div>
+            <div class="payment-row">
+                <label>💵 Dinheiro</label>
+                <input type="number" class="val-input" data-plat="indrive" data-tipo="dinheiro" placeholder="0,00" step="0.01" oninput="calcularTudo()">
+            </div>
+            <div class="payment-row">
+                <label>💠 Pix</label>
+                <input type="number" class="val-input" data-plat="indrive" data-tipo="pix" placeholder="0,00" step="0.01" oninput="calcularTudo()">
+            </div>
+            <div class="payment-row">
+                <label>💳 Cartão</label>
+                <input type="number" class="val-input" data-plat="indrive" data-tipo="cartao" placeholder="0,00" step="0.01" oninput="calcularTudo()">
+            </div>
+        </div>
+
+        <!-- OUTROS (VALLE MOBILE / LOCAL) -->
+        <div class="platform-card badge-outros">
+            <div class="platform-header">
+                <span class="platform-name">Outros / Local</span>
+                <span class="platform-subtotal" id="sub-outros">R$ 0,00</span>
+            </div>
+            <div class="payment-row">
+                <label>💵 Dinheiro</label>
+                <input type="number" class="val-input" data-plat="outros" data-tipo="dinheiro" placeholder="0,00" step="0.01" oninput="calcularTudo()">
+            </div>
+            <div class="payment-row">
+                <label>💠 Pix</label>
+                <input type="number" class="val-input" data-plat="outros" data-tipo="pix" placeholder="0,00" step="0.01" oninput="calcularTudo()">
+            </div>
+            <div class="payment-row">
+                <label>💳 Cartão</label>
+                <input type="number" class="val-input" data-plat="outros" data-tipo="cartao" placeholder="0,00" step="0.01" oninput="calcularTudo()">
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Botões de Ação -->
+    <div class="actions">
+        <button class="btn-save" onclick="salvarRegistro()">Salvar Lançamento do Dia</button>
+        <button class="btn-export" onclick="exportarCSV()">Baixar Planilha (CSV)</button>
+        <button class="btn-clear" onclick="limparCampos()">Limpar Campos</button>
+    </div>
+
+    <!-- Tabela de Histórico -->
+    <h2 class="section-title">Histórico Salvo (GEELY EX2 MAX)</h2>
+    <div class="history-card">
+        <table>
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Uber</th>
+                    <th>99</th>
+                    <th>Estrada</th>
+                    <th>inDrive/Outros</th>
+                    <th>Dinheiro</th>
+                    <th>Pix/Cartão</th>
+                    <th>Líquido</th>
+                    <th>R$/KM</th>
+                    <th>Ação</th>
+                </tr>
+            </thead>
+            <tbody id="tabelaHistorico"></tbody>
+        </table>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'geely_ex2_max_registros_v2';
+
+        // Define a data de hoje por padrão
+        document.getElementById('dataReg').valueAsDate = new Date();
+
+        function formatarMoeda(valor) {
+            return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function obterDadosAtuais() {
+            const plataformas = ['uber', '99', 'estrada', 'indrive', 'outros'];
+            const resumo = {
+                uber: { dinheiro: 0, pix: 0, cartao: 0, total: 0 },
+                99: { dinheiro: 0, pix: 0, cartao: 0, total: 0 },
+                estrada: { dinheiro: 0, pix: 0, cartao: 0, total: 0 },
+                indrive: { dinheiro: 0, pix: 0, cartao: 0, total: 0 },
+                outros: { dinheiro: 0, pix: 0, cartao: 0, total: 0 },
+                totalDinheiro: 0,
+                totalPix: 0,
+                totalCartao: 0,
+                totalBruto: 0
+            };
+
+            document.querySelectorAll('.val-input').forEach(input => {
+                const plat = input.dataset.plat;
+                const tipo = input.dataset.tipo;
+                const val = parseFloat(input.value) || 0;
+
+                resumo[plat][tipo] += val;
+                resumo[plat].total += val;
+
+                if (tipo === 'dinheiro') resumo.totalDinheiro += val;
+                if (tipo === 'pix') resumo.totalPix += val;
+                if (tipo === 'cartao') resumo.totalCartao += val;
+                resumo.totalBruto += val;
+            });
+
+            const despesas = parseFloat(document.getElementById('despesasDia').value) || 0;
+            const km = parseFloat(document.getElementById('kmRodado').value) || 0;
+            resumo.despesas = despesas;
+            resumo.km = km;
+            resumo.totalLiquido = resumo.totalBruto - despesas;
+            resumo.valorPorKm = km > 0 ? (resumo.totalBruto / km) : 0;
+
+            return resumo;
+        }
+
+        function calcularTudo() {
+            const dados = obterDadosAtuais();
+
+            // Atualiza subtotais dos cards
+            ['uber', '99', 'estrada', 'indrive', 'outros'].forEach(plat => {
+                document.getElementById(`sub-${plat}`).innerText = formatarMoeda(dados[plat].total);
+            });
+
+            // Atualiza painel superior
+            document.getElementById('resBruto').innerText = formatarMoeda(dados.totalBruto);
+            document.getElementById('resDinheiro').innerText = formatarMoeda(dados.totalDinheiro);
+            document.getElementById('resDigital').innerText = formatarMoeda(dados.totalPix + dados.totalCartao);
+            document.getElementById('resLiquido').innerText = formatarMoeda(dados.totalLiquido);
+        }
+
+        function salvarRegistro() {
+            const data = document.getElementById('dataReg').value;
+            if (!data) {
+                alert('Por favor, selecione a data do lançamento.');
+                return;
+            }
+
+            const dados = obterDadosAtuais();
+            if (dados.totalBruto === 0 && dados.despesas === 0) {
+                alert('Insira pelo menos um valor antes de salvar.');
+                return;
+            }
+
+            const historico = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            historico.unshift({
+                id: Date.now(),
+                data,
+                ...dados
+            });
+
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(historico));
+            renderizarHistorico();
+            limparCampos();
+            alert('Lançamento salvo com sucesso na planilha do GEELY EX2 MAX!');
+        }
+
+        function limparCampos() {
+            document.querySelectorAll('.val-input').forEach(i => i.value = '');
+            document.getElementById('kmRodado').value = '';
+            document.getElementById('despesasDia').value = '';
+            calcularTudo();
+        }
+
+        function excluirRegistro(id) {
+            if (!confirm('Deseja excluir este lançamento?')) return;
+            let historico = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            historico = historico.filter(item => item.id !== id);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(historico));
+            renderizarHistorico();
+        }
+
+        function renderizarHistorico() {
+            const historico = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            const tbody = document.getElementById('tabelaHistorico');
+            tbody.innerHTML = '';
+
+            historico.forEach(item => {
+                const tr = document.createElement('tr');
+                const outrosTotal = (item.indrive?.total || 0) + (item.outros?.total || 0);
+                const digitalTotal = (item.totalPix || 0) + (item.totalCartao || 0);
+                const dataFormatada = item.data.split('-').reverse().join('/');
+
+                tr.innerHTML = `
+                    <td>${dataFormatada}</td>
+                    <td>${formatarMoeda(item.uber.total)}</td>
+                    <td>${formatarMoeda(item['99'].total)}</td>
+                    <td>${formatarMoeda(item.estrada.total)}</td>
+                    <td>${formatarMoeda(outrosTotal)}</td>
+                    <td style="color: var(--accent-green);">${formatarMoeda(item.totalDinheiro)}</td>
+                    <td style="color: var(--accent-purple);">${formatarMoeda(digitalTotal)}</td>
+                    <td style="font-weight:bold; color: var(--accent-amber);">${formatarMoeda(item.totalLiquido)}</td>
+                    <td>${item.km > 0 ? formatarMoeda(item.valorPorKm) : '-'}</td>
+                    <td><button class="btn-del" onclick="excluirRegistro(${item.id})">Excluir</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function exportarCSV() {
+            const historico = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            if (historico.length === 0) {
+                alert('Nenhum registro salvo para exportar.');
+                return;
+            }
+
+            let csv = 'Data;Uber_Dinheiro;Uber_Pix;Uber_Cartao;99_Dinheiro;99_Pix;99_Cartao;Estrada_Dinheiro;Estrada_Pix;Estrada_Cartao;inDrive_Total;Outros_Total;Total_Dinheiro;Total_Pix;Total_Cartao;Despesas;Liquido;KM\n';
+
+            historico.forEach(r => {
+                csv += [
+                    r.data,
+                    r.uber.dinheiro, r.uber.pix, r.uber.cartao,
+                    r['99'].dinheiro, r['99'].pix, r['99'].cartao,
+                    r.estrada.dinheiro, r.estrada.pix, r.estrada.cartao,
+                    r.indrive.total, r.outros.total,
+                    r.totalDinheiro, r.totalPix, r.totalCartao,
+                    r.despesas, r.totalLiquido, r.km
+                ].map(v => typeof v === 'number' ? v.toFixed(2).replace('.', ',') : v).join(';') + '\n';
+            });
+
+            const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `GEELY_EX2_MAX_Controle_${new Date().toISOString().slice(0,10)}.csv`;
+            a.click();
+        }
+
+        renderizarHistorico();
+    </script>
 </body>
 </html>
