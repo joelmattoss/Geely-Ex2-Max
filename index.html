@@ -1977,6 +1977,48 @@
             </div>
           </div>
 
+          <!-- Sincronização em Nuvem (GitHub API) -->
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title">☁️ Sincronização com GitHub (Nuvem)</div>
+                <div class="panel-desc" id="ghSyncStatus">Status: aguardando configuração do token</div>
+              </div>
+              <span class="badge badge-info" id="ghSyncBadge">Não configurado</span>
+            </div>
+            <div class="info-callout">
+              O token fica salvo <strong>apenas no navegador deste aparelho</strong> (<code>localStorage</code>) e nunca é gravado dentro do arquivo HTML ou enviado ao repositório.
+            </div>
+            <div class="form-grid">
+              <div class="field-box">
+                <label for="ghOwner">Usuário GitHub</label>
+                <input type="text" id="ghOwner" class="input-ctrl" value="joelmattoss" />
+              </div>
+              <div class="field-box">
+                <label for="ghRepo">Repositório</label>
+                <input type="text" id="ghRepo" class="input-ctrl" value="geely-dados" />
+              </div>
+              <div class="field-box">
+                <label for="ghPath">Arquivo JSON no repositório</label>
+                <input type="text" id="ghPath" class="input-ctrl" value="geely-dados.json" />
+              </div>
+              <div class="field-box">
+                <label for="ghBranch">Branch</label>
+                <input type="text" id="ghBranch" class="input-ctrl" value="main" />
+              </div>
+              <div class="field-box" style="grid-column: 1 / -1;">
+                <label for="ghToken">Personal Access Token (Fine-grained — começa com github_pat_)</label>
+                <input type="password" id="ghToken" class="input-ctrl" placeholder="Cole seu novo token aqui (fica salvo apenas neste navegador)" autocomplete="off" />
+              </div>
+            </div>
+            <div class="btn-row" style="margin-top:14px;">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnGhSaveCfg">Salvar Configuração</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btnGhPush">⬆️ Enviar Dados para o GitHub</button>
+              <button type="button" class="btn btn-info btn-sm" id="btnGhPull">⬇️ Baixar Dados do GitHub</button>
+              <button type="button" class="btn btn-danger btn-sm" id="btnGhClearToken">Limpar Token deste Aparelho</button>
+            </div>
+          </div>
+          
           <!-- Excel Original (.xlsx) e Backup JSON -->
           <div class="panel">
             <div class="panel-head">
@@ -6635,6 +6677,209 @@
 
       global.GeelyApp = GeelyApp;
       document.addEventListener('DOMContentLoaded', () => GeelyApp.init());
+    })(window);
+  </script>
+
+<script>
+    /* =========================================================================
+       6. SINCRONIZAÇÃO GITHUB REST API (SEGURO VIA localStorage)
+       ========================================================================= */
+    (function (global) {
+      'use strict';
+      const CFG_KEY = 'geely_github_sync_cfg_v1';
+
+      function utf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+
+      function base64ToUtf8(b64) {
+        const bin = atob(b64.replace(/\s+/g, ''));
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new TextDecoder().decode(bytes);
+      }
+
+      const GeelyGitHubSync = {
+        loadConfig() {
+          try {
+            const raw = localStorage.getItem(CFG_KEY);
+            if (raw) return JSON.parse(raw);
+          } catch (e) {}
+          return {
+            owner: 'joelmattoss',
+            repo: 'geely-dados',
+            path: 'geely-dados.json',
+            branch: 'main',
+            token: '',
+            lastSyncAt: null
+          };
+        },
+
+        saveConfig(partial) {
+          const next = { ...this.loadConfig(), ...partial };
+          localStorage.setItem(CFG_KEY, JSON.stringify(next));
+          return next;
+        },
+
+        apiUrl(cfg) {
+          const cleanPath = String(cfg.path || 'geely-dados.json').replace(/^\/+/, '');
+          return `https://api.github.com/repos/${encodeURIComponent(cfg.owner.trim())}/${encodeURIComponent(cfg.repo.trim())}/contents/${cleanPath.split('/').map(encodeURIComponent).join('/')}`;
+        },
+
+        headers(token) {
+          return {
+            'Authorization': `Bearer ${String(token || '').trim()}`,
+            'Accept': 'application/vnd.github+json',
+            'X-GitHub-Api-Version': '2022-11-28',
+            'Content-Type': 'application/json'
+          };
+        },
+
+        readInputs() {
+          return {
+            owner: (document.getElementById('ghOwner')?.value || '').trim(),
+            repo: (document.getElementById('ghRepo')?.value || '').trim(),
+            path: (document.getElementById('ghPath')?.value || 'geely-dados.json').trim(),
+            branch: (document.getElementById('ghBranch')?.value || 'main').trim(),
+            token: (document.getElementById('ghToken')?.value || '').trim()
+          };
+        },
+
+        validateTokenFormat(token) {
+          const t = String(token || '').trim();
+          if (!t) throw new Error('Informe seu Personal Access Token antes de sincronizar.');
+          if (t.startsWith('Github_pat_')) {
+            throw new Error('O token começou com "G" maiúsculo. Tokens finos do GitHub começam com "github_pat_" em minúsculo.');
+          }
+          return t;
+        },
+
+        async getRemoteFile(cfg) {
+          const url = `${this.apiUrl(cfg)}?ref=${encodeURIComponent(cfg.branch)}`;
+          const res = await fetch(url, { method: 'GET', headers: this.headers(cfg.token) });
+          if (res.status === 404) return null;
+          if (res.status === 401) throw new Error('Token inválido ou revogado (Erro 401). Gere um novo Fine-grained PAT.');
+          if (res.status === 403) throw new Error('Permissão negada (Erro 403). Verifique se o token tem Contents: Read and write em joelmattoss/geely-dados.');
+          if (!res.ok) throw new Error(`Erro ao consultar GitHub (HTTP ${res.status}).`);
+          return res.json();
+        },
+
+        async push() {
+          const cfg = this.saveConfig(this.readInputs());
+          cfg.token = this.validateTokenFormat(cfg.token);
+          this.setBadge('Enviando...', 'badge-warning');
+
+          const existing = await this.getRemoteFile(cfg);
+          const payload = await GeelyStorage.exportAll();
+          const contentB64 = utf8ToBase64(JSON.stringify(payload, null, 2));
+
+          const body = {
+            message: `Atualização automática Geely EX2 Max — ${new Date().toLocaleString('pt-BR')}`,
+            content: contentB64,
+            branch: cfg.branch
+          };
+          if (existing && existing.sha) body.sha = existing.sha;
+
+          const res = await fetch(this.apiUrl(cfg), {
+            method: 'PUT',
+            headers: this.headers(cfg.token),
+            body: JSON.stringify(body)
+          });
+
+          if (!res.ok) {
+            const errText = await res.text().catch(() => '');
+            throw new Error(`Falha ao enviar para o GitHub (HTTP ${res.status}). ${errText.slice(0, 140)}`);
+          }
+
+          const nowISO = new Date().toISOString();
+          this.saveConfig({ lastSyncAt: nowISO });
+          this.renderStatus();
+          if (global.GeelyApp) global.GeelyApp.toast('Dados sincronizados com o GitHub!');
+        },
+
+        async pull() {
+          const cfg = this.saveConfig(this.readInputs());
+          cfg.token = this.validateTokenFormat(cfg.token);
+          this.setBadge('Baixando...', 'badge-warning');
+
+          const remote = await this.getRemoteFile(cfg);
+          if (!remote || !remote.content) {
+            throw new Error('O arquivo geely-dados.json ainda não existe no repositório. Clique em "Enviar Dados" primeiro.');
+          }
+          const jsonText = base64ToUtf8(remote.content);
+          const parsed = JSON.parse(jsonText);
+          if (!confirm('Atenção: baixar do GitHub substituirá os dados locais deste navegador pelos dados da nuvem. Continuar?')) {
+            this.renderStatus();
+            return;
+          }
+          global.GeelyApp.state = await GeelyStorage.replaceAll(parsed);
+          global.GeelyApp.applyTheme(global.GeelyApp.state.settings.theme || 'dark');
+          global.GeelyApp.renderAll();
+
+          const nowISO = new Date().toISOString();
+          this.saveConfig({ lastSyncAt: nowISO });
+          this.renderStatus();
+          if (global.GeelyApp) global.GeelyApp.toast('Dados baixados do GitHub com sucesso!');
+        },
+
+        setBadge(text, cls) {
+          const b = document.getElementById('ghSyncBadge');
+          if (b) { b.textContent = text; b.className = `badge ${cls}`; }
+        },
+
+        renderStatus() {
+          const cfg = this.loadConfig();
+          const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+          setVal('ghOwner', cfg.owner || 'joelmattoss');
+          setVal('ghRepo', cfg.repo || 'geely-dados');
+          setVal('ghPath', cfg.path || 'geely-dados.json');
+          setVal('ghBranch', cfg.branch || 'main');
+          setVal('ghToken', cfg.token || '');
+
+          const st = document.getElementById('ghSyncStatus');
+          if (cfg.token) {
+            const when = cfg.lastSyncAt ? `Última sincronização: ${new Date(cfg.lastSyncAt).toLocaleString('pt-BR')}` : 'Pronto para sincronizar';
+            if (st) st.textContent = `Repositório: ${cfg.owner}/${cfg.repo} (${cfg.path}) • ${when}`;
+            this.setBadge('Token salvo localmente', 'badge-profit');
+          } else {
+            if (st) st.textContent = 'Status: aguardando configuração do novo token';
+            this.setBadge('Não configurado', 'badge-neutral');
+          }
+        },
+
+        init() {
+          this.renderStatus();
+          document.getElementById('btnGhSaveCfg')?.addEventListener('click', () => {
+            try {
+              const inp = this.readInputs();
+              if (inp.token) this.validateTokenFormat(inp.token);
+              this.saveConfig(inp);
+              this.renderStatus();
+              if (global.GeelyApp) global.GeelyApp.toast('Configuração GitHub salva neste navegador!');
+            } catch (err) {
+              alert(err.message);
+            }
+          });
+          document.getElementById('btnGhPush')?.addEventListener('click', () => {
+            this.push().catch(err => { this.renderStatus(); alert(err.message); });
+          });
+          document.getElementById('btnGhPull')?.addEventListener('click', () => {
+            this.pull().catch(err => { this.renderStatus(); alert(err.message); });
+          });
+          document.getElementById('btnGhClearToken')?.addEventListener('click', () => {
+            if (!confirm('Remover o token salvo apenas deste navegador?')) return;
+            this.saveConfig({ token: '' });
+            this.renderStatus();
+            if (global.GeelyApp) global.GeelyApp.toast('Token removido deste aparelho.');
+          });
+        }
+      };
+
+      global.GeelyGitHubSync = GeelyGitHubSync;
+      document.addEventListener('DOMContentLoaded', () => GeelyGitHubSync.init());
     })(window);
   </script>
 </body>
