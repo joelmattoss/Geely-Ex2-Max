@@ -5942,63 +5942,78 @@
           const setStatus = (t) => { if (status) status.textContent = t; };
           const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
           if (!SR) { setStatus('⚠️ Voz não suportada neste navegador. Use o Chrome.'); return; }
-          const rec = new SR();
-          rec.lang = 'pt-BR';
-          rec.interimResults = false;
-          setStatus('🎤 Ouvindo... fale ex.: “Localidade Remanso, odômetro inicial 50, odômetro final 380, Uber 18 corridas 320 reais, 99 12 corridas 210”');
-          rec.onstart = () => setStatus('🎤 Ouvindo... fale ex.: “Localidade Remanso, odômetro inicial 50, odômetro final 380, Uber 18 corridas 320 reais, 99 12 corridas 210”');
-          rec.onresult = (ev) => {
-            const text = ev.results[0][0].transcript.toLowerCase().replace(/,/g, '.');
-            const wordNums = { zero:0, um:1, uma:1, dois:2, duas:2, 'três':3, tres:3, quatro:4, cinco:5, seis:6, sete:7, oito:8, nove:9, dez:10, onze:11, doze:12, treze:13, quatorze:14, catorze:14, quinze:15, dezesseis:16, dezessete:17, dezoito:18, dezenove:19, vinte:20, trinta:30, quarenta:40, cinquenta:50, sessenta:60, setenta:70, oitenta:80, noventa:90, cem:100, cento:100, duzentos:200, trezentos:300, quatrocentos:400, quinhentos:500 };
-            const nums = (str) => {
-              const out = [];
-              const tokens = String(str).split(/[^a-zà-ÿ0-9.]+/).filter(Boolean);
-              let acc = null;
-              const flush = () => { if (acc !== null) { out.push(acc); acc = null; } };
-              tokens.forEach(t => {
-                if (/^\d+(\.\d+)?$/.test(t)) { flush(); out.push(Number(t)); }
-                else if (t in wordNums) { acc = (acc || 0) + wordNums[t]; }
-                else if (t === 'e' && acc !== null) { /* continua número composto */ }
-                else flush();
-              });
-              flush();
-              return out;
-            };
-            const filled = [];
-            const highlight = (el) => { if (!el) return; el.classList.add('voice-filled'); setTimeout(() => el.classList.remove('voice-filled'), 3500); };
-            const fillApp = (pid, segment, label) => {
-              if (!segment) return;
-              const n = nums(segment);
-              const row = Array.from(document.querySelectorAll('#mDailyAppLines .app-line'))
-                .find(r => r.querySelector('.al-plat').value === pid);
-              if (!row || !n.length) return;
-              if (n[0] != null) { const el = row.querySelector('.al-rides'); el.value = Math.round(n[0]); highlight(el); filled.push(`• ${label}: ${Math.round(n[0])} corridas`); }
-              if (n[1] != null) { const el = row.querySelector('.al-gross'); el.value = n[1]; highlight(el); row.querySelector('.al-fee').dataset.manual = ''; filled.push(`• ${label}: bruto R$ ${n[1].toFixed(2).replace('.', ',')}`); }
-            };
-            const uberPart = text.split(/uber/)[1]?.split(/99|noventa/)[0];
-            const nnPart = text.split(/99|noventa e nove/)[1];
-            fillApp('plat_uber', uberPart, 'Uber');
-            fillApp('plat_99', nnPart, '99');
-            // Localidade falada
-            const locSel = document.getElementById('mDailyLoc');
-            if (locSel) {
-              const opt = Array.from(locSel.options).find(o => text.includes(o.textContent.trim().toLowerCase()));
-              if (opt) { locSel.value = opt.value; highlight(locSel); filled.push(`• Localidade: ${opt.textContent.trim()}`); }
-            }
-            // Odômetro inicial/final falado
-            const odoIni = text.match(/od[oô]metro inicial\s*(\d+(\.\d+)?)/);
-            const odoFin = text.match(/od[oô]metro final\s*(\d+(\.\d+)?)/);
-            if (odoIni) { const el = document.getElementById('mDailyOdoStart'); el.value = odoIni[1]; highlight(el); filled.push(`• Odômetro inicial: ${odoIni[1]} km`); }
-            if (odoFin) { const el = document.getElementById('mDailyOdoEnd'); el.value = odoFin[1]; highlight(el); filled.push(`• Odômetro final: ${odoFin[1]} km`); }
-            const horas = text.match(/(\d+(\.\d+)?)\s*horas/);
-            if (horas) { const el = document.getElementById('mDailyHours'); el.value = horas[1]; highlight(el); filled.push(`• Horas trabalhadas: ${horas[1]}`); }
-            const kmMatch = !odoIni && !odoFin ? text.match(/(\d+(\.\d+)?)\s*(km|quil)/) : null;
-            if (kmMatch) { const el = document.getElementById('mDailyKm'); el.value = kmMatch[1]; highlight(el); filled.push(`• KM do dia: ${kmMatch[1]} km`); }
-            this.updateDailyModalLive();
-            setStatus('🎤 Você disse: “' + text + '”\n✓ Preenchi:\n' + (filled.length ? filled.join('\n') : '• Nada reconhecido — tente falar como no exemplo.') + '\nConfira os campos verdes e salve.');
+          const highlight = (el) => { if (!el) return; el.classList.add('voice-filled'); setTimeout(() => el.classList.remove('voice-filled'), 4000); };
+          const wordNums = { zero:0, um:1, uma:1, dois:2, duas:2, 'três':3, tres:3, quatro:4, cinco:5, seis:6, sete:7, oito:8, nove:9, dez:10, onze:11, doze:12, treze:13, quatorze:14, quinze:15, dezesseis:16, dezessete:17, dezoito:18, dezenove:19, vinte:20, trinta:30, quarenta:40, cinquenta:50, sessenta:60, setenta:70, oitenta:80, noventa:90, cem:100, cento:100, duzentos:200, trezentos:300, quatrocentos:400, quinhentos:500, mil:1000 };
+          const parseNum = (text) => {
+            const m = text.replace(/,/g, '.').match(/\d+(\.\d+)?/);
+            if (m) return Number(m[0]);
+            let acc = null;
+            text.toLowerCase().split(/[^a-zà-ÿ]+/).forEach(t => { if (t in wordNums) acc = (acc || 0) + wordNums[t]; });
+            return acc;
           };
-          rec.onerror = (e) => setStatus(e.error === 'not-allowed' ? '⚠️ Permita o microfone nas configurações do navegador.' : '⚠️ Não consegui ouvir (' + e.error + '). Tente de novo.');
-          rec.start();
+          const appRow = (pid) => Array.from(document.querySelectorAll('#mDailyAppLines .app-line'))
+            .find(r => r.querySelector('.al-plat').value === pid);
+          const steps = [
+            { q: 'Qual a localidade?', apply: (text) => {
+                const sel = document.getElementById('mDailyLoc');
+                const opt = Array.from(sel.options).find(o => text.toLowerCase().includes(o.textContent.trim().toLowerCase()));
+                if (opt) { sel.value = opt.value; highlight(sel); return opt.textContent.trim(); }
+                return null; } },
+            { q: 'Odômetro inicial, quantos quilômetros?', num: true, apply: (v) => { const el = document.getElementById('mDailyOdoStart'); el.value = v; highlight(el); return v + ' km'; } },
+            { q: 'Odômetro final?', num: true, apply: (v) => { const el = document.getElementById('mDailyOdoEnd'); el.value = v; highlight(el); return v + ' km'; } },
+            { q: 'Na Uber, quantas corridas?', num: true, apply: (v) => { const r = appRow('plat_uber'); if (!r) return null; const el = r.querySelector('.al-rides'); el.value = Math.round(v); highlight(el); return Math.round(v) + ' corridas'; } },
+            { q: 'Na Uber, quanto foi o bruto em reais?', num: true, apply: (v) => { const r = appRow('plat_uber'); if (!r) return null; const el = r.querySelector('.al-gross'); el.value = v; highlight(el); r.querySelector('.al-fee').dataset.manual = ''; return 'R$ ' + v; } },
+            { q: 'Na noventa e nove, quantas corridas?', num: true, apply: (v) => { const r = appRow('plat_99'); if (!r) return null; const el = r.querySelector('.al-rides'); el.value = Math.round(v); highlight(el); return Math.round(v) + ' corridas'; } },
+            { q: 'Na noventa e nove, quanto foi o bruto?', num: true, apply: (v) => { const r = appRow('plat_99'); if (!r) return null; const el = r.querySelector('.al-gross'); el.value = v; highlight(el); r.querySelector('.al-fee').dataset.manual = ''; return 'R$ ' + v; } },
+            { q: 'Quantas horas você trabalhou?', num: true, apply: (v) => { const el = document.getElementById('mDailyHours'); el.value = v; highlight(el); return v + ' horas'; } }
+          ];
+          const done = [];
+          let i = 0;
+          const speak = (text, cb) => {
+            try {
+              const u = new SpeechSynthesisUtterance(text);
+              u.lang = 'pt-BR';
+              u.onend = cb; u.onerror = cb;
+              speechSynthesis.cancel();
+              speechSynthesis.speak(u);
+            } catch (e) { cb(); }
+          };
+          const next = () => {
+            if (i >= steps.length) {
+              this.updateDailyModalLive();
+              setStatus('✓ Pronto! Preenchi:\n' + done.join('\n') + '\nConfira os campos verdes e salve.');
+              speak('Pronto! Confira e salve.', () => {});
+              return;
+            }
+            const step = steps[i];
+            setStatus(`🎤 Pergunta ${i + 1} de ${steps.length}: ${step.q}\n(Fale só o número, ou diga "pular")`);
+            speak(step.q, () => {
+              const rec = new SR();
+              rec.lang = 'pt-BR';
+              rec.interimResults = false;
+              rec.onresult = (ev) => {
+                const text = ev.results[0][0].transcript;
+                if (/pular|próxim|proxim/.test(text.toLowerCase())) { done.push(`• ${step.q} (pulado)`); i++; next(); return; }
+                const val = step.num ? parseNum(text) : text;
+                const applied = (val === null || val === undefined) ? null : step.apply(val);
+                if (applied === null) {
+                  setStatus(`⚠️ Não entendi "${text}". Vamos tentar de novo: ${step.q}`);
+                  speak('Não entendi. ' + step.q, () => next());
+                  return;
+                }
+                done.push(`• ${step.q} → ${applied}`);
+                this.updateDailyModalLive();
+                i++; next();
+              };
+              rec.onerror = (e) => {
+                if (e.error === 'not-allowed') { setStatus('⚠️ Permita o microfone nas configurações do navegador.'); return; }
+                setStatus('⚠️ Não ouvi. Tocando de novo na pergunta: ' + step.q);
+                setTimeout(next, 600);
+              };
+              try { rec.start(); } catch (e) { setTimeout(next, 600); }
+            });
+          };
+          next();
         },
 
         async saveDailyFromModal(e) {
