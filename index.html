@@ -5945,8 +5945,8 @@
           const rec = new SR();
           rec.lang = 'pt-BR';
           rec.interimResults = false;
-          setStatus('🎤 Ouvindo... fale ex.: “Uber 18 corridas 320 reais, 99 12 corridas 210, rodei 180 km”');
-          rec.onstart = () => setStatus('🎤 Ouvindo... fale ex.: “Uber 18 corridas 320 reais, 99 12 corridas 210, rodei 180 km”');
+          setStatus('🎤 Ouvindo... fale ex.: “Localidade Remanso, odômetro inicial 50, odômetro final 380, Uber 18 corridas 320 reais, 99 12 corridas 210”');
+          rec.onstart = () => setStatus('🎤 Ouvindo... fale ex.: “Localidade Remanso, odômetro inicial 50, odômetro final 380, Uber 18 corridas 320 reais, 99 12 corridas 210”');
           rec.onresult = (ev) => {
             const text = ev.results[0][0].transcript.toLowerCase().replace(/,/g, '.');
             const wordNums = { zero:0, um:1, uma:1, dois:2, duas:2, 'três':3, tres:3, quatro:4, cinco:5, seis:6, sete:7, oito:8, nove:9, dez:10, onze:11, doze:12, treze:13, quatorze:14, catorze:14, quinze:15, dezesseis:16, dezessete:17, dezoito:18, dezenove:19, vinte:20, trinta:30, quarenta:40, cinquenta:50, sessenta:60, setenta:70, oitenta:80, noventa:90, cem:100, cento:100, duzentos:200, trezentos:300, quatrocentos:400, quinhentos:500 };
@@ -5979,7 +5979,20 @@
             const nnPart = text.split(/99|noventa e nove/)[1];
             fillApp('plat_uber', uberPart, 'Uber');
             fillApp('plat_99', nnPart, '99');
-            const kmMatch = text.match(/(\d+(\.\d+)?)\s*(km|quil)/);
+            // Localidade falada
+            const locSel = document.getElementById('mDailyLoc');
+            if (locSel) {
+              const opt = Array.from(locSel.options).find(o => text.includes(o.textContent.trim().toLowerCase()));
+              if (opt) { locSel.value = opt.value; highlight(locSel); filled.push(`• Localidade: ${opt.textContent.trim()}`); }
+            }
+            // Odômetro inicial/final falado
+            const odoIni = text.match(/od[oô]metro inicial\s*(\d+(\.\d+)?)/);
+            const odoFin = text.match(/od[oô]metro final\s*(\d+(\.\d+)?)/);
+            if (odoIni) { const el = document.getElementById('mDailyOdoStart'); el.value = odoIni[1]; highlight(el); filled.push(`• Odômetro inicial: ${odoIni[1]} km`); }
+            if (odoFin) { const el = document.getElementById('mDailyOdoEnd'); el.value = odoFin[1]; highlight(el); filled.push(`• Odômetro final: ${odoFin[1]} km`); }
+            const horas = text.match(/(\d+(\.\d+)?)\s*horas/);
+            if (horas) { const el = document.getElementById('mDailyHours'); el.value = horas[1]; highlight(el); filled.push(`• Horas trabalhadas: ${horas[1]}`); }
+            const kmMatch = !odoIni && !odoFin ? text.match(/(\d+(\.\d+)?)\s*(km|quil)/) : null;
             if (kmMatch) { const el = document.getElementById('mDailyKm'); el.value = kmMatch[1]; highlight(el); filled.push(`• KM do dia: ${kmMatch[1]} km`); }
             this.updateDailyModalLive();
             setStatus('🎤 Você disse: “' + text + '”\n✓ Preenchi:\n' + (filled.length ? filled.join('\n') : '• Nada reconhecido — tente falar como no exemplo.') + '\nConfira os campos verdes e salve.');
