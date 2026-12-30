@@ -2225,8 +2225,6 @@
 
         <div style="margin:10px 0 0;display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-secondary btn-sm" id="btnDailyAdvanced">⚙️ Mais opções</button>
-          <button type="button" class="btn btn-info btn-sm" id="btnDailyVoice" onclick="GeelyApp.dailyVoiceFill()">🎤 Preencher por voz</button>
-          <div id="dailyVoiceStatus" style="flex-basis:100%;font-size:0.85rem;color:var(--text-secondary);white-space:pre-line;"></div>
         </div>
         <h3 style="font-size:0.92rem;margin:16px 0 6px;">Aplicativos do dia</h3>
         <p style="font-size:0.78rem;color:var(--text-muted);margin-bottom:8px;">Uma linha por app: total de corridas e o valor do dia (sem lançar corrida a corrida). Em dia de folga deixe sem linhas.</p>
@@ -5403,7 +5401,6 @@
           document.getElementById('btnDailyAdvanced')?.addEventListener('click', () => {
             document.querySelectorAll('.daily-advanced').forEach(el => { el.style.display = el.style.display === 'none' ? '' : 'none'; });
           });
-          document.getElementById('btnDailyVoice')?.addEventListener('click', () => this.dailyVoiceFill());
           document.getElementById('btnAddAppLine')?.addEventListener('click', () => { this.addAppLineRow({}); this.updateDailyModalLive(); });
           const linesBox = document.getElementById('mDailyAppLines');
           linesBox?.addEventListener('input', (e) => { if (e.target.classList.contains('al-fee')) e.target.dataset.manual = '1'; this.updateDailyModalLive(); });
@@ -5935,98 +5932,6 @@
           document.getElementById('mDailySummary').textContent =
             `Dia: ${d.totalRides} corrida(s), bruto ${GeelyCalc.formatBRL(d.grossRevenue)}, ${GeelyCalc.formatNum(d.kmDriven, 1)} km (contados uma vez). ` +
             `R$/km combinado do dia: ${d.revPerKmCombined !== null ? GeelyCalc.formatBRL(d.revPerKmCombined) : '—'}.` + extra;
-        },
-
-        dailyVoiceFill() {
-          if (this._voiceRunning) { this.toast('O assistente por voz já está rodando. Responda a pergunta ou feche a janela.'); return; }
-          this._voiceRunning = true;
-          const btn = document.getElementById('btnDailyVoice');
-          if (btn) { btn.disabled = true; btn.textContent = '🎤 Ouvindo...'; }
-          const status = document.getElementById('dailyVoiceStatus');
-          const setStatus = (t) => { if (status) status.textContent = t; };
-          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-          if (!SR) { setStatus('⚠️ Voz não suportada neste navegador. Use o Chrome.'); return; }
-          const highlight = (el) => { if (!el) return; el.classList.add('voice-filled'); setTimeout(() => el.classList.remove('voice-filled'), 4000); };
-          const wordNums = { zero:0, um:1, uma:1, dois:2, duas:2, 'três':3, tres:3, quatro:4, cinco:5, seis:6, sete:7, oito:8, nove:9, dez:10, onze:11, doze:12, treze:13, quatorze:14, quinze:15, dezesseis:16, dezessete:17, dezoito:18, dezenove:19, vinte:20, trinta:30, quarenta:40, cinquenta:50, sessenta:60, setenta:70, oitenta:80, noventa:90, cem:100, cento:100, duzentos:200, trezentos:300, quatrocentos:400, quinhentos:500, mil:1000 };
-          const parseNum = (text) => {
-            const m = text.replace(/,/g, '.').match(/\d+(\.\d+)?/);
-            if (m) return Number(m[0]);
-            let acc = null;
-            text.toLowerCase().split(/[^a-zà-ÿ]+/).forEach(t => { if (t in wordNums) acc = (acc || 0) + wordNums[t]; });
-            return acc;
-          };
-          const appRow = (pid) => Array.from(document.querySelectorAll('#mDailyAppLines .app-line'))
-            .find(r => r.querySelector('.al-plat').value === pid);
-          const steps = [
-            { q: 'Qual a localidade?', apply: (text) => {
-                const sel = document.getElementById('mDailyLoc');
-                const norm = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-                const opt = Array.from(sel.options).find(o => norm(text).includes(norm(o.textContent.trim())));
-                if (opt) { sel.value = opt.value; highlight(sel); return opt.textContent.trim(); }
-                return null; } },
-            { q: 'Odômetro inicial, quantos quilômetros?', num: true, apply: (v) => { const el = document.getElementById('mDailyOdoStart'); el.value = v; highlight(el); return v + ' km'; } },
-            { q: 'Odômetro final?', num: true, apply: (v) => { const el = document.getElementById('mDailyOdoEnd'); el.value = v; highlight(el); return v + ' km'; } },
-            { q: 'Na Uber, quantas corridas?', num: true, apply: (v) => { const r = appRow('plat_uber'); if (!r) return null; const el = r.querySelector('.al-rides'); el.value = Math.round(v); highlight(el); return Math.round(v) + ' corridas'; } },
-            { q: 'Na Uber, quanto foi o bruto em reais?', num: true, apply: (v) => { const r = appRow('plat_uber'); if (!r) return null; const el = r.querySelector('.al-gross'); el.value = v; highlight(el); r.querySelector('.al-fee').dataset.manual = ''; return 'R$ ' + v; } },
-            { q: 'Na noventa e nove, quantas corridas?', num: true, apply: (v) => { const r = appRow('plat_99'); if (!r) return null; const el = r.querySelector('.al-rides'); el.value = Math.round(v); highlight(el); return Math.round(v) + ' corridas'; } },
-            { q: 'Na noventa e nove, quanto foi o bruto?', num: true, apply: (v) => { const r = appRow('plat_99'); if (!r) return null; const el = r.querySelector('.al-gross'); el.value = v; highlight(el); r.querySelector('.al-fee').dataset.manual = ''; return 'R$ ' + v; } },
-            { q: 'Quantas horas você trabalhou?', num: true, apply: (v) => { const el = document.getElementById('mDailyHours'); el.value = v; highlight(el); return v + ' horas'; } }
-          ];
-          const done = [];
-          let i = 0;
-          let fails = 0;
-          const finish = () => { this._voiceRunning = false; if (btn) { btn.disabled = false; btn.textContent = '🎤 Preencher por voz'; } try { speechSynthesis.cancel(); } catch (e) {} };
-          const speak = (text, cb) => {
-            try {
-              const u = new SpeechSynthesisUtterance(text);
-              u.lang = 'pt-BR';
-              u.onend = cb; u.onerror = cb;
-              speechSynthesis.cancel();
-              speechSynthesis.speak(u);
-            } catch (e) { cb(); }
-          };
-          const next = () => {
-            if (i >= steps.length) {
-              finish();
-              this.updateDailyModalLive();
-              setStatus('✓ Pronto! Preenchi:\n' + done.join('\n') + '\nConfira os campos verdes e salve.');
-              speak('Pronto! Confira e salve.', () => {});
-              return;
-            }
-            const step = steps[i];
-            setStatus(`🎤 Pergunta ${i + 1} de ${steps.length}: ${step.q}\n(Fale só o número, ou diga "pular")`);
-            speak(step.q, () => {
-              const rec = new SR();
-              rec.lang = 'pt-BR';
-              rec.interimResults = false;
-              rec.onresult = (ev) => {
-                const text = ev.results[0][0].transcript;
-                if (/pular|próxim|proxim/.test(text.toLowerCase())) { done.push(`• ${step.q} (pulado)`); i++; next(); return; }
-                const val = step.num ? parseNum(text) : text;
-                const applied = (val === null || val === undefined) ? null : step.apply(val);
-                if (applied === null) {
-                  fails++;
-                  if (fails >= 2) { done.push(`• ${step.q} (pulado — não entendi)`); fails = 0; i++; next(); return; }
-                  setStatus(`⚠️ Não entendi "${text}". Vamos tentar de novo: ${step.q}`);
-                  speak('Não entendi. ' + step.q, () => next());
-                  return;
-                }
-                fails = 0;
-                done.push(`• ${step.q} → ${applied}`);
-                this.updateDailyModalLive();
-                i++; next();
-              };
-              rec.onerror = (e) => {
-                if (e.error === 'not-allowed') { finish(); setStatus('⚠️ Permita o microfone nas configurações do navegador.'); return; }
-                fails++;
-                if (fails >= 2) { done.push(`• ${step.q} (pulado — não ouvi)`); fails = 0; i++; next(); return; }
-                setStatus('⚠️ Não ouvi. Repetindo a pergunta: ' + step.q);
-                setTimeout(next, 800);
-              };
-              try { rec.start(); } catch (e) { setTimeout(next, 600); }
-            });
-          };
-          next();
         },
 
         async saveDailyFromModal(e) {
