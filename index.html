@@ -2889,7 +2889,7 @@
 
         async put(storeName, item) {
           if (!this.initialized) await this.init();
-          try { localStorage.setItem('geely_last_change_at', new Date().toISOString()); } catch (e) {} if (window.geelyScheduleSync) window.geelyScheduleSync();
+          if (storeName !== 'settings') { try { localStorage.setItem('geely_last_change_at', new Date().toISOString()); } catch (e) {} if (window.geelyScheduleSync) window.geelyScheduleSync(); }
           this._emit('saving');
           await this._rawPutMany(storeName, [item]);
           this._emit('saved');
@@ -2930,6 +2930,11 @@
 
         async saveSettings(partial) {
           if (!this.initialized) await this.init();
+          const metaOnly = ['lastBackupAt', 'lastExcelExportAt', 'theme', 'autoBackupEnabled', 'autoBackupTime'];
+          if (partial && Object.keys(partial).some(k => !metaOnly.includes(k))) {
+            try { localStorage.setItem('geely_last_change_at', new Date().toISOString()); } catch (e) {}
+            if (window.geelyScheduleSync) window.geelyScheduleSync();
+          }
           const cur = await this.load('settings');
           const next = { ...cur, ...partial, id: 'main' };
           await this.put('settings', next);
@@ -7093,36 +7098,40 @@
         },
 
         async push(quiet) {
-          const cfg = this.saveConfig(this.readInputs());
-          cfg.token = this.validateTokenFormat(cfg.token);
-          this.setBadge('Enviando...', 'badge-warning');
-
-          const existing = await this.getRemoteFile(cfg);
-          const payload = await GeelyStorage.exportAll();
-          const contentB64 = utf8ToBase64(JSON.stringify(payload, null, 2));
-
-          const body = {
-            message: `Atualização automática Geely EX2 Max — ${new Date().toLocaleString('pt-BR')}`,
-            content: contentB64,
-            branch: cfg.branch
-          };
-          if (existing && existing.sha) body.sha = existing.sha;
-
-          const res = await fetch(this.apiUrl(cfg), {
-            method: 'PUT',
-            headers: this.headers(cfg.token),
-            body: JSON.stringify(body)
-          });
-
-          if (!res.ok) {
-            const errText = await res.text().catch(() => '');
-            throw new Error(`Falha ao enviar para o GitHub (HTTP ${res.status}). ${errText.slice(0, 140)}`);
-          }
-
-          const nowISO = new Date().toISOString();
-          this.saveConfig({ lastSyncAt: nowISO });
-          this.renderStatus();
-          if (!quiet && global.GeelyApp) global.GeelyApp.toast('Dados sincronizados com o GitHub!');
+          if (this._pushing) return this._pushing;
+          this._pushing = (async () => {
+            const cfg = this.saveConfig(this.readInputs());
+            cfg.token = this.validateTokenFormat(cfg.token);
+            this.setBadge('Enviando...', 'badge-warning');
+            let lastErr = null;
+            for (let attempt = 0; attempt < 4; attempt++) {
+              const existing = await this.getRemoteFile(cfg);
+              const payload = await GeelyStorage.exportAll();
+              const body = {
+                message: `Atualização automática Geely EX2 Max — ${new Date().toLocaleString('pt-BR')}`,
+                content: utf8ToBase64(JSON.stringify(payload, null, 2)),
+                branch: cfg.branch
+              };
+              if (existing && existing.sha) body.sha = existing.sha;
+              const res = await fetch(this.apiUrl(cfg), {
+                method: 'PUT',
+                headers: this.headers(cfg.token),
+                body: JSON.stringify(body)
+              });
+              if (res.ok) {
+                this.saveConfig({ lastSyncAt: new Date().toISOString() });
+                this.renderStatus();
+                if (!quiet && global.GeelyApp) global.GeelyApp.toast('Dados sincronizados com o GitHub!');
+                return;
+              }
+              const errText = await res.text().catch(() => '');
+              lastErr = new Error(`Falha ao enviar para o GitHub (HTTP ${res.status}). ${errText.slice(0, 140)}`);
+              if (res.status !== 409 && res.status !== 422) throw lastErr;
+              await new Promise(r => setTimeout(r, 800 * (attempt + 1)));
+            }
+            throw lastErr;
+          })();
+          try { return await this._pushing; } finally { this._pushing = null; }
         },
 
         async autoSyncOnOpen() {
@@ -7216,6 +7225,7 @@
               this.saveConfig(inp);
               this.renderStatus();
               if (global.GeelyApp) global.GeelyApp.toast('Configuração GitHub salva neste navegador!');
+              setTimeout(() => this.autoSyncOnOpen(), 500);
             } catch (err) {
               window.appAlert(err.message);
             }
