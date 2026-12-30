@@ -852,6 +852,7 @@
     }
 
 
+    .voice-filled { outline: 3px solid #10b981 !important; outline-offset: 1px; transition: outline-color 1.2s; }
     /* Hero do veículo */
     .hero-car { display:flex; align-items:center; gap:18px; overflow:hidden; padding:0; }
     .hero-car-text { padding:20px 0 20px 22px; flex:1; min-width:200px; }
@@ -2225,7 +2226,7 @@
         <div style="margin:10px 0 0;display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-secondary btn-sm" id="btnDailyAdvanced">⚙️ Mais opções</button>
           <button type="button" class="btn btn-info btn-sm" id="btnDailyVoice" onclick="GeelyApp.dailyVoiceFill()">🎤 Preencher por voz</button>
-          <span id="dailyVoiceStatus" style="font-size:0.82rem;color:var(--text-secondary);align-self:center;"></span>
+          <div id="dailyVoiceStatus" style="flex-basis:100%;font-size:0.85rem;color:var(--text-secondary);white-space:pre-line;"></div>
         </div>
         <h3 style="font-size:0.92rem;margin:16px 0 6px;">Aplicativos do dia</h3>
         <p style="font-size:0.78rem;color:var(--text-muted);margin-bottom:8px;">Uma linha por app: total de corridas e o valor do dia (sem lançar corrida a corrida). Em dia de folga deixe sem linhas.</p>
@@ -5944,28 +5945,30 @@
           const rec = new SR();
           rec.lang = 'pt-BR';
           rec.interimResults = false;
-          setStatus('🎤 Ouvindo... fale agora');
-          rec.onstart = () => setStatus('🎤 Ouvindo... fale agora');
+          setStatus('🎤 Ouvindo... fale ex.: “Uber 18 corridas 320 reais, 99 12 corridas 210, rodei 180 km”');
+          rec.onstart = () => setStatus('🎤 Ouvindo... fale ex.: “Uber 18 corridas 320 reais, 99 12 corridas 210, rodei 180 km”');
           rec.onresult = (ev) => {
             const text = ev.results[0][0].transcript.toLowerCase().replace(/,/g, '.');
             const nums = (str) => (str.match(/\d+(\.\d+)?/g) || []).map(Number);
-            const fillApp = (pid, segment) => {
+            const filled = [];
+            const highlight = (el) => { if (!el) return; el.classList.add('voice-filled'); setTimeout(() => el.classList.remove('voice-filled'), 3500); };
+            const fillApp = (pid, segment, label) => {
               if (!segment) return;
               const n = nums(segment);
               const row = Array.from(document.querySelectorAll('#mDailyAppLines .app-line'))
                 .find(r => r.querySelector('.al-plat').value === pid);
               if (!row || !n.length) return;
-              if (n[0] != null) row.querySelector('.al-rides').value = Math.round(n[0]);
-              if (n[1] != null) { row.querySelector('.al-gross').value = n[1]; row.querySelector('.al-fee').dataset.manual = ''; }
+              if (n[0] != null) { const el = row.querySelector('.al-rides'); el.value = Math.round(n[0]); highlight(el); filled.push(`• ${label}: ${Math.round(n[0])} corridas`); }
+              if (n[1] != null) { const el = row.querySelector('.al-gross'); el.value = n[1]; highlight(el); row.querySelector('.al-fee').dataset.manual = ''; filled.push(`• ${label}: bruto R$ ${n[1].toFixed(2).replace('.', ',')}`); }
             };
             const uberPart = text.split(/uber/)[1]?.split(/99|noventa/)[0];
             const nnPart = text.split(/99|noventa e nove/)[1];
-            fillApp('plat_uber', uberPart);
-            fillApp('plat_99', nnPart);
+            fillApp('plat_uber', uberPart, 'Uber');
+            fillApp('plat_99', nnPart, '99');
             const kmMatch = text.match(/(\d+(\.\d+)?)\s*(km|quil)/);
-            if (kmMatch) document.getElementById('mDailyKm').value = kmMatch[1];
+            if (kmMatch) { const el = document.getElementById('mDailyKm'); el.value = kmMatch[1]; highlight(el); filled.push(`• KM do dia: ${kmMatch[1]} km`); }
             this.updateDailyModalLive();
-            setStatus('✓ Preenchido por voz! Confira e salve.');
+            setStatus('🎤 Você disse: “' + text + '”\n✓ Preenchi:\n' + (filled.length ? filled.join('\n') : '• Nada reconhecido — tente falar como no exemplo.') + '\nConfira os campos verdes e salve.');
           };
           rec.onerror = (e) => setStatus(e.error === 'not-allowed' ? '⚠️ Permita o microfone nas configurações do navegador.' : '⚠️ Não consegui ouvir (' + e.error + '). Tente de novo.');
           rec.start();
