@@ -1085,8 +1085,8 @@
             </div>
             <div class="btn-row">
               <button type="button" class="btn btn-primary btn-sm" id="btnDashQuickRide">+ Fechamento do Dia</button>
-              <button type="button" class="btn btn-secondary btn-sm" id="btnDashQuickDaily">+ Fechamento Diário</button>
               <button type="button" class="btn btn-secondary btn-sm" id="btnDashQuickTrip">+ Viagem/Frete</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnDashQuickCharge">+ Recarga</button>
             </div>
           </div>
 
@@ -2188,22 +2188,30 @@
             <select id="mDailyLoc" class="input-ctrl" required></select>
           </div>
           <div class="field-box">
-            <label for="mDailyKm">KM rodados no dia (contado uma vez) *</label>
+            <label for="mDailyOdoStart">Odômetro inicial (km)</label>
+            <input type="number" step="0.1" min="0" id="mDailyOdoStart" class="input-ctrl" placeholder="Ex.: 45210" />
+          </div>
+          <div class="field-box">
+            <label for="mDailyOdoEnd">Odômetro final (km)</label>
+            <input type="number" step="0.1" min="0" id="mDailyOdoEnd" class="input-ctrl" placeholder="Ex.: 45390" />
+          </div>
+          <div class="field-box">
+            <label for="mDailyKm">KM de trabalho no dia (automático) *</label>
             <input type="number" step="0.1" min="0" id="mDailyKm" class="input-ctrl" value="0" />
           </div>
           <div class="field-box">
             <label for="mDailyHours">Horas trabalhadas (opcional)</label>
             <input type="number" step="0.25" min="0" max="24" id="mDailyHours" class="input-ctrl" placeholder="Ex.: 8,5" />
           </div>
-          <div class="field-box">
+          <div class="field-box daily-advanced" style="display:none;">
             <label for="mDailyBattStart">Bateria inicial % (opcional)</label>
             <input type="number" step="1" min="0" max="100" id="mDailyBattStart" class="input-ctrl" placeholder="Ex.: 90" />
           </div>
-          <div class="field-box">
+          <div class="field-box daily-advanced" style="display:none;">
             <label for="mDailyBattEnd">Bateria final % (opcional)</label>
             <input type="number" step="1" min="0" max="100" id="mDailyBattEnd" class="input-ctrl" placeholder="Ex.: 35" />
           </div>
-          <div class="field-box">
+          <div class="field-box daily-advanced" style="display:none;">
             <label for="mDailyKmMode">Rateio do km entre os apps</label>
             <select id="mDailyKmMode" class="input-ctrl">
               <option value="full">Km inteiro para cada app</option>
@@ -2214,6 +2222,10 @@
           </div>
         </div>
 
+        <div style="margin:10px 0 0;display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" id="btnDailyAdvanced">⚙️ Mais opções</button>
+          <button type="button" class="btn btn-info btn-sm" id="btnDailyVoice">🎤 Preencher por voz</button>
+        </div>
         <h3 style="font-size:0.92rem;margin:16px 0 6px;">Aplicativos do dia</h3>
         <p style="font-size:0.78rem;color:var(--text-muted);margin-bottom:8px;">Uma linha por app: total de corridas e o valor do dia (sem lançar corrida a corrida). Em dia de folga deixe sem linhas.</p>
         <div id="mDailyAppLines"></div>
@@ -3160,7 +3172,9 @@
           lines.forEach(l => {
             l.net = this.round2(l.gross - l.fee - l.other);
             let kmA = 0;
-            if (mode === 'full') kmA = km;
+            l.kmSource = 'estimado';
+            if (l.manualKm !== null && l.manualKm > 0) { kmA = l.manualKm; l.kmSource = 'relatório do app'; }
+            else if (mode === 'full') kmA = km;
             else if (mode === 'rides') kmA = totR > 0 ? km * l.rides / totR : 0;
             else if (mode === 'gross') kmA = totG > 0 ? km * l.gross / totG : 0;
             else kmA = l.manualKm || 0;
@@ -5314,7 +5328,7 @@
           });
 
           document.getElementById('btnDashQuickRide')?.addEventListener('click', () => this.openDailyModal());
-          document.getElementById('btnDashQuickDaily')?.addEventListener('click', () => this.openDailyModal());
+          document.getElementById('btnDashQuickCharge')?.addEventListener('click', () => this.openChargeModal());
           document.getElementById('btnDashQuickTrip')?.addEventListener('click', () => this.openTripModal());
 
           // Aplicativos (análise) + CSV
@@ -5379,14 +5393,18 @@
 
           // Fechamento Diário & Localidades
           document.getElementById('btnOpenDailyModal')?.addEventListener('click', () => this.openDailyModal());
-          ['mDailyKm', 'mDailyHours', 'mDailyBattStart', 'mDailyBattEnd', 'mDailyCharge', 'mDailyTolls', 'mDailyFood', 'mDailyOther'].forEach(id => {
+          ['mDailyKm', 'mDailyOdoStart', 'mDailyOdoEnd', 'mDailyHours', 'mDailyBattStart', 'mDailyBattEnd', 'mDailyCharge', 'mDailyTolls', 'mDailyFood', 'mDailyOther'].forEach(id => {
             document.getElementById(id)?.addEventListener('input', () => this.updateDailyModalLive());
           });
           document.getElementById('mDailyLoc')?.addEventListener('change', () => this.updateDailyModalLive());
           document.getElementById('mDailyKmMode')?.addEventListener('change', () => this.updateDailyModalLive());
+          document.getElementById('btnDailyAdvanced')?.addEventListener('click', () => {
+            document.querySelectorAll('.daily-advanced').forEach(el => { el.style.display = el.style.display === 'none' ? '' : 'none'; });
+          });
+          document.getElementById('btnDailyVoice')?.addEventListener('click', () => this.dailyVoiceFill());
           document.getElementById('btnAddAppLine')?.addEventListener('click', () => { this.addAppLineRow({}); this.updateDailyModalLive(); });
           const linesBox = document.getElementById('mDailyAppLines');
-          linesBox?.addEventListener('input', () => this.updateDailyModalLive());
+          linesBox?.addEventListener('input', (e) => { if (e.target.classList.contains('al-fee')) e.target.dataset.manual = '1'; this.updateDailyModalLive(); });
           linesBox?.addEventListener('change', () => this.updateDailyModalLive());
           linesBox?.addEventListener('click', (e) => {
             if (e.target.classList.contains('al-del')) { e.target.closest('.app-line').remove(); this.updateDailyModalLive(); }
@@ -5789,9 +5807,9 @@
             <div class="field-box"><label>App</label><select class="input-ctrl al-plat">${this.platformOptions(sel)}</select></div>
             <div class="field-box"><label>Corridas</label><input type="number" min="0" step="1" class="input-ctrl al-rides" value="${esc(v(line.rides))}" /></div>
             <div class="field-box"><label>Bruto (R$)</label><input type="number" min="0" step="0.01" class="input-ctrl al-gross" value="${esc(v(line.gross))}" /></div>
-            <div class="field-box"><label>Taxas (R$)</label><input type="number" min="0" step="0.01" class="input-ctrl al-fee" value="${esc(v(line.fee))}" /></div>
+            <div class="field-box"><label>Taxas (R$) — automática, auditável</label><input type="number" min="0" step="0.01" class="input-ctrl al-fee" value="${esc(v(line.fee))}" /></div>
             <div class="field-box"><label>Descontos (R$)</label><input type="number" min="0" step="0.01" class="input-ctrl al-other" value="${esc(v(line.other))}" /></div>
-            <div class="field-box al-kmman-box"><label>Km manual</label><input type="number" min="0" step="0.1" class="input-ctrl al-kmman" value="${esc(v(line.manualKm))}" /></div>
+            <div class="field-box al-kmman-box"><label>Km do relatório do app (opcional)</label><input type="number" min="0" step="0.1" class="input-ctrl al-kmman" value="${esc(v(line.manualKm))}" /></div>
             <button type="button" class="btn btn-danger btn-sm al-del">Remover</button>
             <div class="al-info" style="grid-column:1/-1;font-size:0.76rem;color:var(--text-secondary);"></div>`;
           box.appendChild(div);
@@ -5812,6 +5830,8 @@
             date: document.getElementById('mDailyDate').value,
             localityId: document.getElementById('mDailyLoc').value,
             kmDriven: num('mDailyKm'),
+            odoStart: optNum('mDailyOdoStart'),
+            odoEnd: optNum('mDailyOdoEnd'),
             hoursWorked: num('mDailyHours'),
             batteryStartPct: optNum('mDailyBattStart'),
             batteryEndPct: optNum('mDailyBattEnd'),
@@ -5832,10 +5852,16 @@
           document.getElementById('modalDailyTitle').textContent = existing ? 'Editar Fechamento do Dia' : 'Novo Fechamento do Dia';
           document.getElementById('mDailyId').value = existing ? existing.id : '';
           document.getElementById('mDailyDate').value = existing ? existing.date : GeelyCalc.todayISO();
+          const lastDaily = !existing ? [...(this.state.dailyLogs || [])].sort((a, b) => String(b.date).localeCompare(String(a.date)))[0] : null;
           if (existing) document.getElementById('mDailyLoc').value = existing.localityId;
+          else if (lastDaily) document.getElementById('mDailyLoc').value = lastDaily.localityId;
           document.getElementById('mDailyKm').value = existing ? existing.kmDriven : '0';
+          document.getElementById('mDailyOdoStart').value = existing && existing.odoStart != null ? existing.odoStart
+            : (lastDaily && lastDaily.odoEnd != null ? lastDaily.odoEnd : '');
+          document.getElementById('mDailyOdoEnd').value = existing && existing.odoEnd != null ? existing.odoEnd : '';
           document.getElementById('mDailyHours').value = existing && existing.hoursWorked ? existing.hoursWorked : '';
-          document.getElementById('mDailyBattStart').value = existing && existing.batteryStartPct !== null && existing.batteryStartPct !== undefined ? existing.batteryStartPct : '';
+          document.getElementById('mDailyBattStart').value = existing && existing.batteryStartPct !== null && existing.batteryStartPct !== undefined ? existing.batteryStartPct
+            : (lastDaily && lastDaily.batteryEndPct !== null && lastDaily.batteryEndPct !== undefined ? lastDaily.batteryEndPct : '');
           document.getElementById('mDailyBattEnd').value = existing && existing.batteryEndPct !== null && existing.batteryEndPct !== undefined ? existing.batteryEndPct : '';
           document.getElementById('mDailyKmMode').value = existing && existing.kmMode ? existing.kmMode : (this.state.settings.kmRateioPadrao || 'full');
           document.getElementById('mDailyCharge').value = existing ? existing.chargingCost : '0';
@@ -5849,13 +5875,41 @@
           } else if (existing && (Number(existing.grossRevenue) > 0 || Number(existing.totalRides) > 0)) {
             this.addAppLineRow({ platformId: '', rides: existing.totalRides, gross: existing.grossRevenue, fee: existing.appFees, other: 0 });
           } else if (!existing) {
-            this.addAppLineRow({});
+            const lastApps = lastDaily && Array.isArray(lastDaily.appLines) && lastDaily.appLines.length
+              ? lastDaily.appLines.map(l => l.platformId).filter(Boolean)
+              : ['plat_uber', 'plat_99'];
+            lastApps.forEach(pid => this.addAppLineRow({ platformId: pid, rides: '', gross: '', fee: '', other: 0 }));
           }
           this.updateDailyModalLive();
           document.getElementById('modalDaily').showModal();
+          setTimeout(() => document.querySelector('#mDailyAppLines .al-rides')?.focus(), 150);
+        },
+
+        learnedFeePct(platformId) {
+          let gross = 0, fee = 0;
+          (this.state.dailyLogs || []).forEach(d => (d.appLines || []).forEach(l => {
+            if (l.platformId === platformId && Number(l.gross) > 0) { gross += Number(l.gross); fee += Number(l.fee) || 0; }
+          }));
+          if (gross > 0 && fee > 0) return fee / gross * 100;
+          const plat = (this.state.platforms || []).find(x => x.id === platformId);
+          return plat ? Number(plat.defaultFeePct) || 0 : 0;
         },
 
         updateDailyModalLive() {
+          const odoS = document.getElementById('mDailyOdoStart')?.value;
+          const odoE = document.getElementById('mDailyOdoEnd')?.value;
+          if (odoS !== '' && odoE !== '' && odoS != null && odoE != null && Number(odoE) >= Number(odoS)) {
+            document.getElementById('mDailyKm').value = GeelyCalc.round2(Number(odoE) - Number(odoS));
+          }
+          document.querySelectorAll('#mDailyAppLines .app-line').forEach(row => {
+            const feeEl = row.querySelector('.al-fee');
+            const grossEl = row.querySelector('.al-gross');
+            const platEl = row.querySelector('.al-plat');
+            if (feeEl && grossEl && platEl && feeEl.dataset.manual !== '1') {
+              const pct = this.learnedFeePct(platEl.value);
+              if (pct > 0 && Number(grossEl.value) > 0) feeEl.value = GeelyCalc.round2(Number(grossEl.value) * pct / 100);
+            }
+          });
           const data = this.readDailyModal();
           const d = GeelyCalc.computeDailyLog(data, this.state.localities);
           document.getElementById('mDailyNetLive').value = GeelyCalc.formatBRL(d.netRevenue);
@@ -5863,10 +5917,10 @@
           const manual = data.kmMode === 'manual';
           const rows = document.querySelectorAll('#mDailyAppLines .app-line');
           rows.forEach((row, i) => {
-            row.querySelector('.al-kmman-box').style.display = manual ? '' : 'none';
+            row.querySelector('.al-kmman-box').style.display = '';
             const l = d.appLinesComputed[i];
             row.querySelector('.al-info').textContent = l
-              ? `Média/corrida: ${GeelyCalc.formatBRL(l.avgPerRide)} · Líquido: ${GeelyCalc.formatBRL(l.net)} · Km atribuído: ${GeelyCalc.formatNum(l.kmAttributed, 1)} · R$/km: ${l.revPerKm !== null ? GeelyCalc.formatBRL(l.revPerKm) : '—'}`
+              ? `Média/corrida: ${GeelyCalc.formatBRL(l.avgPerRide)} · Líquido: ${GeelyCalc.formatBRL(l.net)} · Km: ${GeelyCalc.formatNum(l.kmAttributed, 1)} (${l.kmSource || 'estimado'}) · R$/km: ${l.revPerKm !== null ? GeelyCalc.formatBRL(l.revPerKm) : '—'} · Taxa: ${l.gross > 0 ? GeelyCalc.formatNum(l.fee / l.gross * 100, 1) + '%' : '—'}`
               : '';
           });
           let extra = '';
@@ -5879,6 +5933,38 @@
           document.getElementById('mDailySummary').textContent =
             `Dia: ${d.totalRides} corrida(s), bruto ${GeelyCalc.formatBRL(d.grossRevenue)}, ${GeelyCalc.formatNum(d.kmDriven, 1)} km (contados uma vez). ` +
             `R$/km combinado do dia: ${d.revPerKmCombined !== null ? GeelyCalc.formatBRL(d.revPerKmCombined) : '—'}.` + extra;
+        },
+
+        dailyVoiceFill() {
+          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!SR) { window.appAlert('Seu navegador não suporta preenchimento por voz. Use o Chrome no celular.'); return; }
+          const rec = new SR();
+          rec.lang = 'pt-BR';
+          rec.interimResults = false;
+          this.toast('🎤 Ouvindo... fale ex.: Uber 18 corridas 320 reais, 99 12 corridas 210, rodei 180 km');
+          rec.onresult = (ev) => {
+            const text = ev.results[0][0].transcript.toLowerCase().replace(/,/g, '.');
+            const nums = (str) => (str.match(/\d+(\.\d+)?/g) || []).map(Number);
+            const fillApp = (pid, segment) => {
+              if (!segment) return;
+              const n = nums(segment);
+              const row = Array.from(document.querySelectorAll('#mDailyAppLines .app-line'))
+                .find(r => r.querySelector('.al-plat').value === pid);
+              if (!row || !n.length) return;
+              if (n[0] != null) row.querySelector('.al-rides').value = Math.round(n[0]);
+              if (n[1] != null) { row.querySelector('.al-gross').value = n[1]; row.querySelector('.al-fee').dataset.manual = ''; }
+            };
+            const uberPart = text.split(/uber/)[1]?.split(/99|noventa/)[0];
+            const nnPart = text.split(/99|noventa e nove/)[1];
+            fillApp('plat_uber', uberPart);
+            fillApp('plat_99', nnPart);
+            const kmMatch = text.match(/(\d+(\.\d+)?)\s*(km|quil)/);
+            if (kmMatch) document.getElementById('mDailyKm').value = kmMatch[1];
+            this.updateDailyModalLive();
+            this.toast('Preenchido por voz! Confira e salve.');
+          };
+          rec.onerror = () => window.appAlert('Não consegui ouvir. Tente de novo num lugar mais silencioso.');
+          rec.start();
         },
 
         async saveDailyFromModal(e) {
@@ -6158,8 +6244,8 @@
               const [fy, fm, fd] = firstDue.split('-').map(Number);
               const due = new Date(fy, fm - 1 + (nextInst.number - 1), fd);
               const days = Math.round((due - today) / dayMs);
-              if (days < 0) alerts.push(`🔴 Parcela ${nextInst.number} vencida há ${-days} dia(s) (${GeelyCalc.formatDateBR(due.toISOString().slice(0, 10))}).`);
-              else if (days <= 7) alerts.push(`🟠 Parcela ${nextInst.number} vence em ${days} dia(s) (${GeelyCalc.formatDateBR(due.toISOString().slice(0, 10))}).`);
+              if (days < 0) alerts.push(`🔴 Parcela ${nextInst.number} vencida há ${-days} dia(s) (${GeelyCalc.formatDateBR(due.toISOString().slice(0, 10))}). <button type="button" class="btn btn-primary btn-sm" onclick="GeelyApp.markInstallmentPaid(${nextInst.number})">Já paguei ✓</button>`);
+              else if (days <= 7) alerts.push(`🟠 Parcela ${nextInst.number} vence em ${days} dia(s) (${GeelyCalc.formatDateBR(due.toISOString().slice(0, 10))}). <button type="button" class="btn btn-primary btn-sm" onclick="GeelyApp.markInstallmentPaid(${nextInst.number})">Já paguei ✓</button>`);
             }
             // Manutenção próxima (km ou data no campo Próxima Revisão)
             const kmAtual = Number(this.state.settings.kmAtual) || 0;
@@ -6198,6 +6284,19 @@
 
           const bUnclosed = document.getElementById('bannerUnclosedDays');
           if (bUnclosed) bUnclosed.style.display = 'none';
+        },
+
+        async markInstallmentPaid(number) {
+          const existing = (this.state.installments || []).find(i => Number(i.number) === Number(number));
+          await GeelyStorage.put('installments', {
+            ...(existing || { number }),
+            number,
+            frontStatus: 'PAGO',
+            paymentDate: GeelyCalc.todayISO()
+          });
+          this.state = await GeelyStorage.loadAll();
+          this.renderAll();
+          this.toast(`Parcela ${number} marcada como paga ✓`);
         },
 
         renderDashboard() {
