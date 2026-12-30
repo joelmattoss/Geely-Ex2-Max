@@ -2224,7 +2224,8 @@
 
         <div style="margin:10px 0 0;display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-secondary btn-sm" id="btnDailyAdvanced">⚙️ Mais opções</button>
-          <button type="button" class="btn btn-info btn-sm" id="btnDailyVoice">🎤 Preencher por voz</button>
+          <button type="button" class="btn btn-info btn-sm" id="btnDailyVoice" onclick="GeelyApp.dailyVoiceFill()">🎤 Preencher por voz</button>
+          <span id="dailyVoiceStatus" style="font-size:0.82rem;color:var(--text-secondary);align-self:center;"></span>
         </div>
         <h3 style="font-size:0.92rem;margin:16px 0 6px;">Aplicativos do dia</h3>
         <p style="font-size:0.78rem;color:var(--text-muted);margin-bottom:8px;">Uma linha por app: total de corridas e o valor do dia (sem lançar corrida a corrida). Em dia de folga deixe sem linhas.</p>
@@ -5936,12 +5937,15 @@
         },
 
         dailyVoiceFill() {
+          const status = document.getElementById('dailyVoiceStatus');
+          const setStatus = (t) => { if (status) status.textContent = t; };
           const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-          if (!SR) { window.appAlert('Seu navegador não suporta preenchimento por voz. Use o Chrome no celular.'); return; }
+          if (!SR) { setStatus('⚠️ Voz não suportada neste navegador. Use o Chrome.'); return; }
           const rec = new SR();
           rec.lang = 'pt-BR';
           rec.interimResults = false;
-          this.toast('🎤 Ouvindo... fale ex.: Uber 18 corridas 320 reais, 99 12 corridas 210, rodei 180 km');
+          setStatus('🎤 Ouvindo... fale agora');
+          rec.onstart = () => setStatus('🎤 Ouvindo... fale agora');
           rec.onresult = (ev) => {
             const text = ev.results[0][0].transcript.toLowerCase().replace(/,/g, '.');
             const nums = (str) => (str.match(/\d+(\.\d+)?/g) || []).map(Number);
@@ -5961,9 +5965,9 @@
             const kmMatch = text.match(/(\d+(\.\d+)?)\s*(km|quil)/);
             if (kmMatch) document.getElementById('mDailyKm').value = kmMatch[1];
             this.updateDailyModalLive();
-            this.toast('Preenchido por voz! Confira e salve.');
+            setStatus('✓ Preenchido por voz! Confira e salve.');
           };
-          rec.onerror = () => window.appAlert('Não consegui ouvir. Tente de novo num lugar mais silencioso.');
+          rec.onerror = (e) => setStatus(e.error === 'not-allowed' ? '⚠️ Permita o microfone nas configurações do navegador.' : '⚠️ Não consegui ouvir (' + e.error + '). Tente de novo.');
           rec.start();
         },
 
