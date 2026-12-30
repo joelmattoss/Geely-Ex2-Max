@@ -895,6 +895,48 @@
   </style>
 </head>
 <body>
+  <!-- Tela de bloqueio por PIN (primeiro acesso em cada aparelho) -->
+  <div id="pinLock" style="display:none;position:fixed;inset:0;z-index:99999;background:#0b1220;color:#e5edf7;align-items:center;justify-content:center;padding:20px;">
+    <div style="width:min(340px,100%);text-align:center;">
+      <img src="geely-ex2-max.png" alt="Geely EX2 Max" style="width:100%;height:150px;object-fit:cover;border-radius:14px;margin-bottom:16px;" />
+      <h2 style="font-size:1.2rem;margin-bottom:4px;">GEELY EX2 MAX</h2>
+      <p style="color:#94a3b8;font-size:0.88rem;margin-bottom:16px;">Digite sua senha para acessar</p>
+      <input type="password" id="pinInput" inputmode="numeric" autocomplete="off" placeholder="••••"
+        style="width:100%;padding:14px;font-size:1.3rem;text-align:center;letter-spacing:0.4em;border-radius:10px;border:1px solid #334155;background:#111c30;color:#fff;box-sizing:border-box;" />
+      <div id="pinError" style="color:#f87171;font-size:0.85rem;min-height:20px;margin:8px 0;"></div>
+      <button type="button" id="pinBtn" style="width:100%;padding:13px;font-size:1rem;font-weight:700;border:0;border-radius:10px;background:#0ea5e9;color:#fff;cursor:pointer;">Entrar</button>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var PIN_HASH = 'dd7827824b817e1b3157b3151929d21b37942d85141763faf3e30633a167c5e6';
+      var KEY = 'geely_device_unlocked_v1';
+      var lock = document.getElementById('pinLock');
+      function showLock() { lock.style.display = 'flex'; setTimeout(function(){ document.getElementById('pinInput').focus(); }, 100); }
+      window.geelyLockNow = function () { try { localStorage.removeItem(KEY); } catch (e) {} showLock(); };
+      async function tryUnlock() {
+        var val = document.getElementById('pinInput').value.trim();
+        var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('geely-ex2-' + val));
+        var hash = Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+        if (hash === PIN_HASH) {
+          try { localStorage.setItem(KEY, '1'); } catch (e) {}
+          lock.style.display = 'none';
+          if (window.geelyAfterUnlock) window.geelyAfterUnlock();
+          document.getElementById('pinInput').value = '';
+          document.getElementById('pinError').textContent = '';
+        } else {
+          document.getElementById('pinError').textContent = 'Senha incorreta. Tente de novo.';
+          document.getElementById('pinInput').value = '';
+        }
+      }
+      document.getElementById('pinBtn').addEventListener('click', tryUnlock);
+      document.getElementById('pinInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') tryUnlock(); });
+      var unlocked = false;
+      try { unlocked = localStorage.getItem(KEY) === '1'; } catch (e) {}
+      if (!unlocked) showLock();
+    })();
+  </script>
+
   <div class="backdrop-mobile" id="mobileBackdrop"></div>
 
   <div class="app-shell">
@@ -954,6 +996,7 @@
 
       <div class="sidebar-footer">
         <button type="button" class="btn btn-secondary btn-sm" id="btnThemeToggle">Alternar Tema Claro/Escuro</button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="window.geelyLockNow && window.geelyLockNow()">🔒 Bloquear</button>
         <div style="font-size:0.7rem;color:var(--text-muted);text-align:center;" id="storageEngineBadge">Armazenamento: IndexedDB</div>
       </div>
     </aside>
@@ -2846,7 +2889,7 @@
 
         async put(storeName, item) {
           if (!this.initialized) await this.init();
-          try { localStorage.setItem('geely_last_change_at', new Date().toISOString()); } catch (e) {}
+          try { localStorage.setItem('geely_last_change_at', new Date().toISOString()); } catch (e) {} if (window.geelyScheduleSync) window.geelyScheduleSync();
           this._emit('saving');
           await this._rawPutMany(storeName, [item]);
           this._emit('saved');
@@ -2855,7 +2898,7 @@
 
         async putMany(storeName, items) {
           if (!this.initialized) await this.init();
-          try { localStorage.setItem('geely_last_change_at', new Date().toISOString()); } catch (e) {}
+          try { localStorage.setItem('geely_last_change_at', new Date().toISOString()); } catch (e) {} if (window.geelyScheduleSync) window.geelyScheduleSync();
           this._emit('saving');
           await this._rawPutMany(storeName, items);
           this._emit('saved');
@@ -2925,6 +2968,8 @@
             appName: 'GEELY EX2 MAX — GESTÃO INTELIGENTE',
             schemaVersion: 1,
             exportedAt: nowISO,
+            dataUpdatedAt: (() => { try { return localStorage.getItem('geely_last_change_at') || nowISO; } catch (e) { return nowISO; } })(),
+            lastDeviceId: (() => { try { let id = localStorage.getItem('geely_device_id'); if (!id) { id = 'dev_' + Math.random().toString(36).slice(2, 10); localStorage.setItem('geely_device_id', id); } return id; } catch (e) { return 'unknown'; } })(),
             data: {
               settings: updatedSettings,
               platforms: all.platforms,
@@ -5108,6 +5153,7 @@
           this.applyTheme(this.state.settings.theme || 'dark');
           this.bindEvents();
           this.handleHashRoute();
+          setTimeout(() => { if (window.geelyAfterUnlock && localStorage.getItem('geely_device_unlocked_v1') === '1') window.geelyAfterUnlock(); }, 1500);
           setTimeout(() => this.checkAutoBackup(), 4000);
           setInterval(() => this.checkAutoBackup(), 60000);
         },
@@ -7046,7 +7092,7 @@
           return res.json();
         },
 
-        async push() {
+        async push(quiet) {
           const cfg = this.saveConfig(this.readInputs());
           cfg.token = this.validateTokenFormat(cfg.token);
           this.setBadge('Enviando...', 'badge-warning');
@@ -7076,7 +7122,39 @@
           const nowISO = new Date().toISOString();
           this.saveConfig({ lastSyncAt: nowISO });
           this.renderStatus();
-          if (global.GeelyApp) global.GeelyApp.toast('Dados sincronizados com o GitHub!');
+          if (!quiet && global.GeelyApp) global.GeelyApp.toast('Dados sincronizados com o GitHub!');
+        },
+
+        async autoSyncOnOpen() {
+          const cfg = this.loadConfig();
+          if (!cfg.token) return;
+          try {
+            const remote = await this.getRemoteFile(cfg);
+            const localUpdated = Date.parse(localStorage.getItem('geely_last_change_at') || '') || 0;
+            if (remote && remote.content) {
+              const parsed = JSON.parse(base64ToUtf8(remote.content));
+              const remoteUpdated = Date.parse(parsed.dataUpdatedAt || parsed.exportedAt || '') || 0;
+              // Última alteração vence: se a nuvem tem operação mais nova que
+              // este aparelho, os dados locais antigos são descartados.
+              if (remoteUpdated > localUpdated) {
+                global.GeelyApp.state = await GeelyStorage.replaceAll(parsed);
+                this.saveConfig({ lastSyncAt: new Date().toISOString() });
+                try { localStorage.setItem('geely_last_change_at', new Date(remoteUpdated).toISOString()); } catch (e) {}
+                global.GeelyApp.applyTheme(global.GeelyApp.state.settings.theme || 'dark');
+                global.GeelyApp.renderAll();
+                global.GeelyApp.toast('Dados atualizados do outro aparelho ✓');
+                return;
+              }
+              if (remoteUpdated === localUpdated) return;
+            }
+            // Este aparelho tem a operação mais nova: ele manda.
+            if (localUpdated > 0) {
+              await this.push(true);
+              global.GeelyApp.toast('Alterações enviadas para a nuvem ✓');
+            }
+          } catch (err) {
+            if (global.GeelyApp) global.GeelyApp.toast('Sincronização automática: ' + err.message, true);
+          }
         },
 
         async pull() {
@@ -7157,6 +7235,26 @@
         }
       };
 
+      let _syncTimer = null;
+      global.geelyScheduleSync = function () {
+        clearTimeout(_syncTimer);
+        _syncTimer = setTimeout(async () => {
+          try {
+            const cfg = GeelyGitHubSync.loadConfig();
+            if (!cfg.token) return;
+            if (localStorage.getItem('geely_device_unlocked_v1') !== '1') return;
+            const lastChange = Date.parse(localStorage.getItem('geely_last_change_at') || '') || 0;
+            const lastSync = Date.parse(cfg.lastSyncAt || '') || 0;
+            if (lastChange <= lastSync) return;
+            await GeelyGitHubSync.push(true);
+            if (global.GeelyApp) global.GeelyApp.toast('Dados salvos na nuvem ✓');
+          } catch (e) {}
+        }, 2500);
+      };
+      global.geelyAfterUnlock = function () { setTimeout(() => GeelyGitHubSync.autoSyncOnOpen(), 600); };
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && global.geelyScheduleSync) global.geelyScheduleSync(); });
+      window.addEventListener('online', () => { if (global.geelyScheduleSync) global.geelyScheduleSync(); if (global.GeelyApp) global.GeelyApp.toast('Internet voltou — sincronizando...'); });
+      setInterval(() => { try { if (localStorage.getItem('geely_device_unlocked_v1') === '1') GeelyGitHubSync.autoSyncOnOpen(); } catch (e) {} }, 5 * 60 * 1000);
       global.GeelyGitHubSync = GeelyGitHubSync;
       document.addEventListener('DOMContentLoaded', () => GeelyGitHubSync.init());
     })(window);
