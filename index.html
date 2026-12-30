@@ -3,6 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#080c14" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Geely EX2 Max" />
+  <link rel="icon" type="image/png" href="geely-ex2-max.png" />
+  <link rel="apple-touch-icon" href="geely-ex2-max.png" />
   <title>GEELY EX2 MAX — GESTÃO INTELIGENTE</title>
   <!-- Bibliotecas externas permitidas via CDN (cdnjs.cloudflare.com) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -581,10 +588,11 @@
       border: 1px solid var(--border-color);
       border-radius: var(--radius-lg);
       padding: 0;
-      max-width: 760px;
-      width: calc(100% - 24px);
-      max-height: 90vh;
+      max-width: min(760px, calc(100vw - 24px));
+      width: calc(100vw - 24px);
+      max-height: 92dvh;
       overflow-y: auto;
+      overflow-x: hidden;
       box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
     }
 
@@ -616,11 +624,15 @@
       justify-content: flex-end;
       gap: 10px;
       flex-wrap: wrap;
+      position: sticky;
+      bottom: 0;
+      background: var(--bg-card);
+      z-index: 10;
     }
 
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
       gap: 13px;
     }
 
@@ -628,6 +640,20 @@
       display: flex;
       flex-direction: column;
       gap: 5px;
+      min-width: 0;
+    }
+
+    .field-box .input-ctrl,
+    .filter-field .input-ctrl {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    @media (max-width: 640px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .modal-body { padding: 14px; }
+      .modal-header, .modal-footer { padding: 12px 14px; }
+      .modal-footer .btn { flex: 1; }
     }
 
     .field-box label {
@@ -944,6 +970,8 @@
         <button type="button" class="btn btn-warning btn-sm" id="btnBannerBackupNow">Exportar Backup JSON Agora</button>
       </div>
 
+      <div id="bannerAlerts"></div>
+
       <!-- BANNER DIAS COM CORRIDAS SEM FECHAMENTO DIÁRIO -->
       <div class="alert-banner info" id="bannerUnclosedDays" style="display:none;">
         <span id="bannerUnclosedText">ℹ️ Existem dias com corridas lançadas sem fechamento diário registrado.</span>
@@ -1035,6 +1063,12 @@
               <div class="kpi-top"><span class="kpi-label">Lucro Líquido</span></div>
               <div class="kpi-val c-profit" id="dkNetProfit">R$ 0,00</div>
               <div class="kpi-sub" id="dkNetProfitSub">Resultado operacional limpo</div>
+            </div>
+
+            <div class="kpi-card" style="--accent:#f472b6;">
+              <div class="kpi-top"><span class="kpi-label">Lucro por Hora</span></div>
+              <div class="kpi-val c-profit" id="dkProfitHour">—</div>
+              <div class="kpi-sub" id="dkProfitHourSub">Informe as horas no fechamento</div>
             </div>
 
             <div class="kpi-card" style="--accent:#64748b;">
@@ -2078,6 +2112,18 @@
             <input type="number" step="0.1" min="0" id="mDailyKm" class="input-ctrl" value="0" />
           </div>
           <div class="field-box">
+            <label for="mDailyHours">Horas trabalhadas (opcional)</label>
+            <input type="number" step="0.25" min="0" max="24" id="mDailyHours" class="input-ctrl" placeholder="Ex.: 8,5" />
+          </div>
+          <div class="field-box">
+            <label for="mDailyBattStart">Bateria inicial % (opcional)</label>
+            <input type="number" step="1" min="0" max="100" id="mDailyBattStart" class="input-ctrl" placeholder="Ex.: 90" />
+          </div>
+          <div class="field-box">
+            <label for="mDailyBattEnd">Bateria final % (opcional)</label>
+            <input type="number" step="1" min="0" max="100" id="mDailyBattEnd" class="input-ctrl" placeholder="Ex.: 35" />
+          </div>
+          <div class="field-box">
             <label for="mDailyKmMode">Rateio do km entre os apps</label>
             <select id="mDailyKmMode" class="input-ctrl">
               <option value="full">Km inteiro para cada app</option>
@@ -2408,6 +2454,43 @@
 
   <script>
     window.esc = function (v) { return String(v === null || v === undefined ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); };
+  </script>
+
+  <dialog class="app-modal" id="modalConfirm" style="max-width:min(440px, calc(100vw - 24px));">
+    <div class="modal-header"><h2 style="font-size:1.05rem;">Confirmar</h2></div>
+    <div class="modal-body"><p id="modalConfirmText" style="white-space:pre-wrap;"></p></div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary btn-sm" id="btnConfirmNo">Cancelar</button>
+      <button type="button" class="btn btn-primary btn-sm" id="btnConfirmYes">Confirmar</button>
+    </div>
+  </dialog>
+  <script>
+    window.confirmDialog = function (message) {
+      return new Promise((resolve) => {
+        const dlg = document.getElementById('modalConfirm');
+        if (!dlg || typeof dlg.showModal !== 'function') { resolve(window.confirm(message)); return; }
+        document.getElementById('modalConfirmText').textContent = message;
+        const yes = document.getElementById('btnConfirmYes');
+        const no = document.getElementById('btnConfirmNo');
+        const cleanup = (val) => { yes.onclick = null; no.onclick = null; dlg.onclose = null; if (dlg.open) dlg.close(); resolve(val); };
+        yes.onclick = () => cleanup(true);
+        no.onclick = () => cleanup(false);
+        dlg.onclose = () => resolve(false);
+        dlg.showModal();
+        yes.focus();
+      });
+    };
+    window.appAlert = function (message) {
+      if (window.GeelyApp && GeelyApp.toast) { GeelyApp.toast(String(message), true); return; }
+      const stack = document.getElementById('toastStack');
+      if (stack) {
+        const item = document.createElement('div');
+        item.className = 'toast-item err';
+        item.textContent = String(message);
+        stack.appendChild(item);
+        setTimeout(() => item.remove(), 5000);
+      }
+    };
   </script>
   <script>
     /* =========================================================================
@@ -3087,6 +3170,7 @@
           const food = Number(d.foodCost) || 0;
           const other = Number(d.otherExpenses) || 0;
           const km = Number(d.kmDriven) || 0;
+          const hoursWorked = Number(d.hoursWorked) || 0;
 
           const operationalExpenses = this.round2(charging + tolls + food + other);
           const netProfit = this.round2(netRevenue - operationalExpenses);
@@ -3128,7 +3212,9 @@
             totalRides: ridesCount,
             avgPerRide: ridesCount > 0 ? this.round2(gross / ridesCount) : 0,
             revPerKmCombined: km > 0 ? this.round2(gross / km) : null,
-            profitPerKm: km > 0 ? this.round2(netProfit / km) : null
+            profitPerKm: km > 0 ? this.round2(netProfit / km) : null,
+            hoursWorked,
+            profitPerHour: hoursWorked > 0 ? this.round2(netProfit / hoursWorked) : null
           };
         },
 
@@ -4231,7 +4317,8 @@
           styleHeaderCell(wsDash.getCell('B17'), 'FF1F4E79', 11, 'FFFFFFFF', 'left');
 
           const locs = state.localities || [];
-          for (let idx = 0; idx < 4; idx++) {
+          const metaLocCount = Math.min(Math.max(locs.length, 4), 8);
+          for (let idx = 0; idx < metaLocCount; idx++) {
             const r = 18 + idx;
             const loc = locs[idx] || { name: '', dailyGoal: 0 };
             wsDash.getCell(`B${r}`).value = loc.name;
@@ -4463,7 +4550,8 @@
             styleHeaderCell(cell, 'FF1F4E79', 10, 'FFFFFFFF', 'center');
           });
 
-          const sortedDaily = [...(state.dailyLogs || [])].sort((a, b) => a.date.localeCompare(b.date));
+          const sortedDaily = [...(state.dailyLogs || [])].sort((a, b) => a.date.localeCompare(b.date))
+            .map(d => GeelyCalc.computeDailyLog(d, state.localities));
           const maxDailyRow = Math.max(202, sortedDaily.length + 20);
 
           for (let r = 3; r <= maxDailyRow; r++) {
@@ -4502,7 +4590,7 @@
             wsDaily.getCell(`I${r}`).value = { formula: `IF(A${r}="","",G${r}-H${r})` };
             styleCalcCell(wsDaily.getCell(`I${r}`), fmtBRL, true, 'FF000000', 'right');
 
-            wsDaily.getCell(`J${r}`).value = { formula: `IF(C${r}="","",IFERROR(VLOOKUP(C${r},Dashboard!$B$18:$C$21,2,FALSE()),0))` };
+            wsDaily.getCell(`J${r}`).value = { formula: `IF(C${r}="","",IFERROR(VLOOKUP(C${r},Dashboard!$B$18:$C$25,2,FALSE()),0))` };
             styleCalcCell(wsDaily.getCell(`J${r}`), fmtBRL, false, 'FF000000', 'right');
 
             wsDaily.getCell(`K${r}`).value = { formula: `IF(A${r}="","",IF(C${r}="Folga","🏠 Folga",IF(I${r}>=J${r},"✅ Meta Batida","⚠ Abaixo da Meta")))` };
@@ -4512,7 +4600,7 @@
             styleCalcCell(wsDaily.getCell(`L${r}`), fmtBRL, false, 'FF808080', 'right');
           }
 
-          const locNamesList = (state.localities || []).slice(0, 4).map(l => l.name).join(',');
+          const locNamesList = (state.localities || []).map(l => l.name).join(',');
           if (locNamesList) {
             wsDaily.dataValidations.add(`C3:C${maxDailyRow}`, {
               type: 'list',
@@ -4745,11 +4833,11 @@
 
           const wsDet = wb.addWorksheet('DiasDetalhe');
           wsDet.views = [{ state: 'frozen', ySplit: 2 }];
-          wsDet.columns = [{ width: 13 }, { width: 16 }, { width: 12 }, { width: 14 }, { width: 13 }, { width: 13 }, { width: 14 }, { width: 13 }, { width: 30 }];
-          wsDet.mergeCells('A1:I1');
+          wsDet.columns = [{ width: 13 }, { width: 16 }, { width: 12 }, { width: 14 }, { width: 13 }, { width: 13 }, { width: 14 }, { width: 13 }, { width: 30 }, { width: 13 }, { width: 14 }, { width: 14 }];
+          wsDet.mergeCells('A1:L1');
           wsDet.getCell('A1').value = '🗓️  DETALHE DO DIA (km compartilhado e gastos)';
           styleHeaderCell(wsDet.getCell('A1'), 'FF11294D', 13, 'FFFFFFFF', 'center');
-          ['data', 'localidade', 'km_dia', 'modo_rateio', 'recarga', 'pedagio', 'alimentacao', 'outras', 'observacoes'].forEach((h, i) => styleHeaderCell(wsDet.getCell(2, i + 1), 'FF1F4E79', 9, 'FFFFFFFF', 'center'));
+          ['data', 'localidade', 'km_dia', 'modo_rateio', 'recarga', 'pedagio', 'alimentacao', 'outras', 'observacoes', 'horas_trabalhadas', 'bateria_inicial_pct', 'bateria_final_pct'].forEach((h, i) => { const c = wsDet.getCell(2, i + 1); c.value = h; styleHeaderCell(c, 'FF1F4E79', 9, 'FFFFFFFF', 'center'); });
           dailyAll.forEach((d, idx) => {
             const r = idx + 3;
             wsDet.getCell(`A${r}`).value = isoToUTCDate(d.date); wsDet.getCell(`A${r}`).numFmt = fmtDate;
@@ -4758,6 +4846,9 @@
             wsDet.getCell(`D${r}`).value = d.kmMode || 'full';
             [['E', d.chargingCost], ['F', d.tolls], ['G', d.foodCost], ['H', d.otherExpenses]].forEach(([c, v]) => { wsDet.getCell(`${c}${r}`).value = v; wsDet.getCell(`${c}${r}`).numFmt = fmtBRL; });
             wsDet.getCell(`I${r}`).value = d.notes || '';
+            wsDet.getCell(`J${r}`).value = d.hoursWorked || '';
+            wsDet.getCell(`K${r}`).value = (d.batteryStartPct === null || d.batteryStartPct === undefined) ? '' : d.batteryStartPct;
+            wsDet.getCell(`L${r}`).value = (d.batteryEndPct === null || d.batteryEndPct === undefined) ? '' : d.batteryEndPct;
           });
 
           const wsApps = wb.addWorksheet('AppsDia');
@@ -4766,7 +4857,7 @@
           wsApps.mergeCells('A1:K1');
           wsApps.getCell('A1').value = '📱  APLICATIVOS POR DIA  —  GEELY EX2 MAX';
           styleHeaderCell(wsApps.getCell('A1'), 'FF11294D', 13, 'FFFFFFFF', 'center');
-          ['data', 'localidade', 'aplicativo', 'corridas', 'km_dia', 'modo_rateio', 'km_atribuido', 'bruto', 'taxas', 'descontos', 'liquido'].forEach((h, i) => styleHeaderCell(wsApps.getCell(2, i + 1), 'FF1F4E79', 9, 'FFFFFFFF', 'center'));
+          ['data', 'localidade', 'aplicativo', 'corridas', 'km_dia', 'modo_rateio', 'km_atribuido', 'bruto', 'taxas', 'descontos', 'liquido'].forEach((h, i) => { const c = wsApps.getCell(2, i + 1); c.value = h; styleHeaderCell(c, 'FF1F4E79', 9, 'FFFFFFFF', 'center'); });
           let appRow = 3;
           dailyAll.forEach(d => {
             (d.appLinesComputed || []).forEach(l => {
@@ -4811,7 +4902,7 @@
           Object.entries(s.workDaysByMonth || {}).sort().forEach(([ym, dd], i) => {
             wsMeta.getCell(`A${15 + i}`).value = ym; wsMeta.getCell(`B${15 + i}`).value = Number(dd);
           });
-          ['Mês', 'Meta', 'Feito', 'Dias trab.'].forEach((h, i) => styleHeaderCell(wsMeta.getCell(2, 4 + i), 'FF1F4E79', 9, 'FFFFFFFF', 'center'));
+          ['Mês', 'Meta', 'Feito', 'Dias trab.'].forEach((h, i) => { const c = wsMeta.getCell(2, 4 + i); c.value = h; styleHeaderCell(c, 'FF1F4E79', 9, 'FFFFFFFF', 'center'); });
           const monthsSet = new Set(dailyAll.map(d => GeelyCalc.monthKey(d.date)));
           const tripsC = (state.trips || []).map(t => GeelyCalc.computeTrip(t));
           tripsC.forEach(t => monthsSet.add(GeelyCalc.monthKey(t.date)));
@@ -4899,6 +4990,21 @@
           for (const [name, got, exp] of checks) {
             if (got !== exp) return { ok: false, error: `Aba "${name}" gerada com ${got} registro(s), mas o sistema tem ${exp}.` };
           }
+          const sumCol = (name, col) => {
+            const w = wb.Sheets[name]; if (!w || !w['!ref']) return 0;
+            const end = XLSX.utils.decode_range(w['!ref']).e.r + 1; let t = 0;
+            for (let r = 3; r <= end; r++) { const c = w[`${col}${r}`]; if (c && typeof c.v === 'number') t += c.v; }
+            return GeelyCalc.round2(t);
+          };
+          const dailyC = (state.dailyLogs || []).map(d => GeelyCalc.computeDailyLog(d, state.localities));
+          const valChecks = [
+            ['corridas', sumCol('ControleDiario', 'D'), dailyC.reduce((a, d) => a + d.totalRides, 0)],
+            ['bruto', sumCol('ControleDiario', 'E'), GeelyCalc.round2(dailyC.reduce((a, d) => a + d.grossRevenue, 0))],
+            ['taxas', sumCol('ControleDiario', 'F'), GeelyCalc.round2(dailyC.reduce((a, d) => a + d.appFees, 0))]
+          ];
+          for (const [label, got, exp] of valChecks) {
+            if (Math.abs(got - exp) > 0.01) return { ok: false, error: `ControleDiario: soma de ${label} exportada (${got}) difere do sistema (${exp}).` };
+          }
           return { ok: true, counts: checks.map(([n, g]) => `${n}: ${g}`).join(' · ') };
         },
 
@@ -4907,37 +5013,20 @@
          */
         async saveWorkbookToDisk(state, simOptions = {}) {
           const { buffer, blob } = await this.buildWorkbookBlob(state, simOptions);
-          const verification = await this.verifyGeneratedWorkbook(buffer, state);
-          if (!verification.ok) {
-            throw new Error(`Falha na validação de integridade do Excel: ${verification.error}`);
-          }
-
+          let verification = { ok: true };
+          try { verification = await this.verifyGeneratedWorkbook(buffer, state); } catch (e) { verification = { ok: false, error: e.message }; }
           const filename = `Painel_Geely_EX2_Max_${GeelyCalc.todayISO()}.xlsx`;
-          if (typeof window.showSaveFilePicker === 'function') {
-            try {
-              const handle = await window.showSaveFilePicker({
-                suggestedName: filename,
-                types: [{
-                  description: 'Planilha Excel (.xlsx)',
-                  accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] }
-                }]
-              });
-              const writable = await handle.createWritable();
-              await writable.write(blob);
-              await writable.close();
-              return filename;
-            } catch (err) {
-              if (err && err.name === 'AbortError') return null; // Usuário cancelou janela
-              // Fallback para download direto
-            }
-          }
-
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
           a.download = filename;
+          document.body.appendChild(a);
           a.click();
-          URL.revokeObjectURL(url);
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          if (!verification.ok && window.GeelyApp) {
+            GeelyApp.toast('Planilha baixada, mas a conferência apontou: ' + verification.error, true);
+          }
           return filename;
         }
       };
@@ -5058,6 +5147,7 @@
 
           // Salvar em Excel (.xlsx) no formato original (Botão Topo + Botão Configurações)
           const triggerExcelSave = async () => {
+            this.toast('Gerando planilha Excel…');
             try {
               const simCount = parseInt(document.getElementById('simCountEnd')?.value, 10) || 0;
               const savedName = await GeelyExcel.saveWorkbookToDisk(this.state, { anticipateCount: simCount });
@@ -5067,7 +5157,7 @@
                 this.toast('Planilha salva ✓');
               }
             } catch (err) {
-              alert(err.message);
+              window.appAlert(err.message);
             }
           };
           document.getElementById('btnTopSaveExcel')?.addEventListener('click', triggerExcelSave);
@@ -5140,7 +5230,7 @@
                 document.getElementById('btnConfirmCsvImport').disabled = plan.logs.length === 0;
                 document.getElementById('modalCsvPreview').showModal();
               } catch (err) {
-                alert(err.message);
+                window.appAlert(err.message);
               } finally {
                 e.target.value = '';
               }
@@ -5161,7 +5251,7 @@
 
           // Fechamento Diário & Localidades
           document.getElementById('btnOpenDailyModal')?.addEventListener('click', () => this.openDailyModal());
-          ['mDailyKm', 'mDailyCharge', 'mDailyTolls', 'mDailyFood', 'mDailyOther'].forEach(id => {
+          ['mDailyKm', 'mDailyHours', 'mDailyBattStart', 'mDailyBattEnd', 'mDailyCharge', 'mDailyTolls', 'mDailyFood', 'mDailyOther'].forEach(id => {
             document.getElementById(id)?.addEventListener('input', () => this.updateDailyModalLive());
           });
           document.getElementById('mDailyLoc')?.addEventListener('change', () => this.updateDailyModalLive());
@@ -5182,7 +5272,7 @@
           document.getElementById('formLocalityModal')?.addEventListener('submit', async (e) => {
             e.preventDefault();
             const name = document.getElementById('mLocName').value.trim();
-            if ((this.state.localities || []).some(l => GeelyReports.normKey(l.name) === GeelyReports.normKey(name))) { alert('Já existe uma localidade com esse nome.'); return; }
+            if ((this.state.localities || []).some(l => GeelyReports.normKey(l.name) === GeelyReports.normKey(name))) { window.appAlert('Já existe uma localidade com esse nome.'); return; }
             const goal = Number(document.getElementById('mLocGoal').value) || 0;
             const isOff = document.getElementById('mLocIsOff').value === 'true';
             if (!name) return;
@@ -5318,8 +5408,8 @@
             if (ov > 0) byMonth[ym] = ov; else delete byMonth[ym];
             const manualRaw = document.getElementById('goalManual').value;
             this.state.settings = await GeelyStorage.saveSettings({
-              amortizacaoDesejadaMes: Number(document.getElementById('goalAmortDesired').value) || 0,
-              metaMensalManual: manualRaw !== '' && Number(manualRaw) > 0 ? Number(manualRaw) : null,
+              amortizacaoDesejadaMes: GeelyCalc.round2(Number(document.getElementById('goalAmortDesired').value) || 0),
+              metaMensalManual: manualRaw !== '' && Number(manualRaw) > 0 ? GeelyCalc.round2(Number(manualRaw)) : null,
               goalBasis: document.getElementById('goalBasis').value,
               kmRateioPadrao: document.getElementById('goalKmMode').value,
               reservaAdicionalManutencao: Number(document.getElementById('goalResManut').value) || 0,
@@ -5353,15 +5443,15 @@
             const overrideRaw = document.getElementById('cfgValorFinOverride').value;
             this.state.settings = await GeelyStorage.saveSettings({
               vehicleName: document.getElementById('cfgVehicleName').value.trim() || 'Geely EX2 Max',
-              parcelaMensal: Number(document.getElementById('cfgParcela').value) || 2500,
-              taxaJurosMensal: Number(document.getElementById('cfgTaxaJuros').value) || 0,
+              parcelaMensal: GeelyCalc.round2(Number(document.getElementById('cfgParcela').value) || 2500),
+              taxaJurosMensal: GeelyCalc.round2(Number(document.getElementById('cfgTaxaJuros').value) || 0),
               prazoTotalMeses: Math.max(1, parseInt(document.getElementById('cfgPrazo').value, 10) || 78),
               dataPrimeiraParcela: document.getElementById('cfgDataPrimeira').value || '2025-10-16',
               valorFinanciadoOverride: overrideRaw !== '' ? Number(overrideRaw) : null,
-              seguroAppMensal: Number(document.getElementById('cfgSeguro').value) || 0,
-              reservaManutPneusMensal: Number(document.getElementById('cfgManut').value) || 0,
-              recargasExternasMensal: Number(document.getElementById('cfgRecExt').value) || 0,
-              recargaBaseSolarMensal: Number(document.getElementById('cfgRecSolar').value) || 0,
+              seguroAppMensal: GeelyCalc.round2(Number(document.getElementById('cfgSeguro').value) || 0),
+              reservaManutPneusMensal: GeelyCalc.round2(Number(document.getElementById('cfgManut').value) || 0),
+              recargasExternasMensal: GeelyCalc.round2(Number(document.getElementById('cfgRecExt').value) || 0),
+              recargaBaseSolarMensal: GeelyCalc.round2(Number(document.getElementById('cfgRecSolar').value) || 0),
               defaultChartType: document.getElementById('cfgChartType').value || 'bar'
             });
             this.state = await GeelyStorage.loadAll();
@@ -5376,7 +5466,7 @@
             await GeelyStorage.put('platforms', {
               id: `plat_${Date.now()}`,
               name,
-              defaultFeePct: Number(document.getElementById('cfgNewPlatFee').value) || 0,
+              defaultFeePct: GeelyCalc.round2(Number(document.getElementById('cfgNewPlatFee').value) || 0),
               color: document.getElementById('cfgNewPlatColor').value || '#38bdf8',
               active: true,
               builtIn: false,
@@ -5396,13 +5486,13 @@
             reader.onload = async (ev) => {
               try {
                 const parsed = JSON.parse(ev.target.result);
-                if (!confirm('Atenção: restaurar este backup JSON substituirá TODOS os dados atuais do navegador. Deseja continuar?')) return;
+                if (!(await window.confirmDialog('Atenção: restaurar este backup JSON substituirá TODOS os dados atuais do navegador. Deseja continuar?'))) return;
                 this.state = await GeelyStorage.replaceAll(parsed);
                 this.applyTheme(this.state.settings.theme || 'dark');
                 this.renderAll();
                 this.toast('Backup JSON restaurado com sucesso!');
               } catch (err) {
-                alert(err.message);
+                window.appAlert(err.message);
               } finally {
                 e.target.value = '';
               }
@@ -5411,8 +5501,8 @@
           });
 
           document.getElementById('btnCfgClearAll')?.addEventListener('click', async () => {
-            if (!confirm('PRIMEIRA CONFIRMAÇÃO: Tem certeza que deseja apagar TODOS os lançamentos e voltar aos padrões da planilha?')) return;
-            if (!confirm('SEGUNDA CONFIRMAÇÃO: Esta ação é irreversível se você não tiver um backup JSON. Confirmar limpeza total?')) return;
+            if (!(await window.confirmDialog('PRIMEIRA CONFIRMAÇÃO: Tem certeza que deseja apagar TODOS os lançamentos e voltar aos padrões da planilha?'))) return;
+            if (!(await window.confirmDialog('SEGUNDA CONFIRMAÇÃO: Esta ação é irreversível se você não tiver um backup JSON. Confirmar limpeza total?'))) return;
             this.state = await GeelyStorage.clearAllData();
             this.renderAll();
             this.toast('Todos os dados foram apagados.');
@@ -5449,7 +5539,7 @@
 
               document.getElementById('modalXlsxPreview').showModal();
             } catch (err) {
-              alert(err.message);
+              window.appAlert(err.message);
             } finally {
               e.target.value = '';
             }
@@ -5560,6 +5650,7 @@
 
         readDailyModal() {
           const num = (id) => Number(document.getElementById(id).value) || 0;
+          const optNum = (id) => { const v = document.getElementById(id).value; return v === '' ? null : Number(v); };
           const lines = Array.from(document.querySelectorAll('#mDailyAppLines .app-line')).map(row => ({
             platformId: row.querySelector('.al-plat').value,
             rides: Number(row.querySelector('.al-rides').value) || 0,
@@ -5572,6 +5663,9 @@
             date: document.getElementById('mDailyDate').value,
             localityId: document.getElementById('mDailyLoc').value,
             kmDriven: num('mDailyKm'),
+            hoursWorked: num('mDailyHours'),
+            batteryStartPct: optNum('mDailyBattStart'),
+            batteryEndPct: optNum('mDailyBattEnd'),
             kmMode: document.getElementById('mDailyKmMode').value,
             appLines: lines,
             chargingCost: num('mDailyCharge'),
@@ -5591,6 +5685,9 @@
           document.getElementById('mDailyDate').value = existing ? existing.date : GeelyCalc.todayISO();
           if (existing) document.getElementById('mDailyLoc').value = existing.localityId;
           document.getElementById('mDailyKm').value = existing ? existing.kmDriven : '0';
+          document.getElementById('mDailyHours').value = existing && existing.hoursWorked ? existing.hoursWorked : '';
+          document.getElementById('mDailyBattStart').value = existing && existing.batteryStartPct !== null && existing.batteryStartPct !== undefined ? existing.batteryStartPct : '';
+          document.getElementById('mDailyBattEnd').value = existing && existing.batteryEndPct !== null && existing.batteryEndPct !== undefined ? existing.batteryEndPct : '';
           document.getElementById('mDailyKmMode').value = existing && existing.kmMode ? existing.kmMode : (this.state.settings.kmRateioPadrao || 'full');
           document.getElementById('mDailyCharge').value = existing ? existing.chargingCost : '0';
           document.getElementById('mDailyTolls').value = existing ? existing.tolls : '0';
@@ -5623,29 +5720,36 @@
               ? `Média/corrida: ${GeelyCalc.formatBRL(l.avgPerRide)} · Líquido: ${GeelyCalc.formatBRL(l.net)} · Km atribuído: ${GeelyCalc.formatNum(l.kmAttributed, 1)} · R$/km: ${l.revPerKm !== null ? GeelyCalc.formatBRL(l.revPerKm) : '—'}`
               : '';
           });
+          let extra = '';
+          if (d.profitPerHour !== null) extra += ` Lucro/hora: ${GeelyCalc.formatBRL(d.profitPerHour)}/h (${GeelyCalc.formatNum(d.hoursWorked, 2)} h).`;
+          const cap = Number(this.state.settings.capacidadeBateriaKwh) || 0;
+          if (cap > 0 && d.kmDriven > 0 && data.batteryStartPct !== null && data.batteryEndPct !== null && data.batteryStartPct > data.batteryEndPct) {
+            const kwh = cap * (data.batteryStartPct - data.batteryEndPct) / 100;
+            extra += ` Consumo real estimado: ${GeelyCalc.formatNum(kwh / d.kmDriven * 100, 1)} kWh/100km (${GeelyCalc.formatNum(kwh, 1)} kWh no dia).`;
+          }
           document.getElementById('mDailySummary').textContent =
             `Dia: ${d.totalRides} corrida(s), bruto ${GeelyCalc.formatBRL(d.grossRevenue)}, ${GeelyCalc.formatNum(d.kmDriven, 1)} km (contados uma vez). ` +
-            `R$/km combinado do dia: ${d.revPerKmCombined !== null ? GeelyCalc.formatBRL(d.revPerKmCombined) : '—'}.`;
+            `R$/km combinado do dia: ${d.revPerKmCombined !== null ? GeelyCalc.formatBRL(d.revPerKmCombined) : '—'}.` + extra;
         },
 
         async saveDailyFromModal(e) {
           e.preventDefault();
           const id = document.getElementById('mDailyId').value || `daily_${Date.now()}`;
           const data = this.readDailyModal();
-          if (!GeelyReports.parseDateAny(data.date)) { alert('Informe uma data válida.'); return; }
-          if (!data.localityId) { alert('Selecione a localidade.'); return; }
+          if (!GeelyReports.parseDateAny(data.date)) { window.appAlert('Informe uma data válida.'); return; }
+          if (!data.localityId) { window.appAlert('Selecione a localidade.'); return; }
           const used = {};
           for (const l of data.appLines) {
             const key = l.platformId || '__none';
-            if (used[key]) { alert('Cada aplicativo só pode aparecer uma vez no mesmo dia. Some os valores em uma única linha.'); return; }
+            if (used[key]) { window.appAlert('Cada aplicativo só pode aparecer uma vez no mesmo dia. Some os valores em uma única linha.'); return; }
             used[key] = true;
           }
           if (data.kmMode === 'manual' && data.appLines.some(l => l.manualKm === '')) {
-            if (!confirm('Há apps sem km manual informado (ficarão com 0 km). Salvar assim mesmo?')) return;
+            if (!(await window.confirmDialog('Há apps sem km manual informado (ficarão com 0 km). Salvar assim mesmo?'))) return;
           }
           const dup = this.state.dailyLogs.find(d => d.id !== id && d.date === data.date && d.localityId === data.localityId);
           if (dup) {
-            if (confirm('Já existe um fechamento para esta data e localidade. Abrir o registro existente para editar?')) {
+            if (await window.confirmDialog('Já existe um fechamento para esta data e localidade. Abrir o registro existente para editar?')) {
               document.getElementById('modalDaily').close();
               this.openDailyModal(dup.id);
             }
@@ -5698,7 +5802,7 @@
         },
 
         async deleteDailyLog(id) {
-          if (!confirm('Deseja realmente excluir este fechamento diário?')) return;
+          if (!(await window.confirmDialog('Deseja realmente excluir este fechamento diário?'))) return;
           await GeelyStorage.del('dailyLogs', id);
           this.state = await GeelyStorage.loadAll();
           this.renderAll();
@@ -5743,7 +5847,7 @@
         async saveTripFromModal(e) {
           e.preventDefault();
           const id = document.getElementById('mTripId').value || `trip_${Date.now()}`;
-          if (!document.getElementById('mTripRoute').value.trim()) { alert('Informe a rota.'); return; }
+          if (!document.getElementById('mTripRoute').value.trim()) { window.appAlert('Informe a rota.'); return; }
           const item = {
             id,
             date: document.getElementById('mTripDate').value,
@@ -5767,7 +5871,7 @@
             Number(ex.km) === item.km
           );
           if (dup) {
-            alert('Já existe uma viagem idêntica cadastrada nesta data, rota, KM e valor.');
+            window.appAlert('Já existe uma viagem idêntica cadastrada nesta data, rota, KM e valor.');
             return;
           }
 
@@ -5779,7 +5883,7 @@
         },
 
         async deleteTrip(id) {
-          if (!confirm('Deseja realmente excluir esta viagem/frete?')) return;
+          if (!(await window.confirmDialog('Deseja realmente excluir esta viagem/frete?'))) return;
           await GeelyStorage.del('trips', id);
           this.state = await GeelyStorage.loadAll();
           this.renderAll();
@@ -5824,7 +5928,7 @@
           };
           const dup = this.state.chargingLogs.some(ex => ex.id !== id && ex.date === item.date && ex.type === item.type && Number(ex.kwh) === item.kwh && Number(ex.odometer) === item.odometer);
           if (dup) {
-            alert('Já existe um carregamento idêntico registrado nesta data, tipo e kWh.');
+            window.appAlert('Já existe um carregamento idêntico registrado nesta data, tipo e kWh.');
             return;
           }
           await GeelyStorage.put('chargingLogs', item);
@@ -5838,7 +5942,7 @@
         },
 
         async deleteCharge(id) {
-          if (!confirm('Deseja excluir este carregamento?')) return;
+          if (!(await window.confirmDialog('Deseja excluir este carregamento?'))) return;
           await GeelyStorage.del('chargingLogs', id);
           this.state = await GeelyStorage.loadAll();
           this.renderAll();
@@ -5877,7 +5981,7 @@
         },
 
         async deleteMaint(id) {
-          if (!confirm('Deseja excluir este registro de manutenção?')) return;
+          if (!(await window.confirmDialog('Deseja excluir este registro de manutenção?'))) return;
           await GeelyStorage.del('maintenanceLogs', id);
           this.state = await GeelyStorage.loadAll();
           this.renderAll();
@@ -5890,6 +5994,58 @@
         renderBanners() {
           const bBackup = document.getElementById('bannerBackupReminder');
           if (bBackup) bBackup.style.display = GeelyStorage.shouldRemindBackup(this.state) ? 'flex' : 'none';
+
+          const box = document.getElementById('bannerAlerts');
+          if (box) {
+            const alerts = [];
+            const today = new Date(); today.setHours(0, 0, 0, 0);
+            const dayMs = 24 * 60 * 60 * 1000;
+            // Parcela vencendo / vencida
+            const firstDue = this.state.settings.dataPrimeiraParcela;
+            const nextInst = (this.state.installments || [])
+              .filter(i => i.frontStatus !== 'PAGO' && i.backStatus !== 'ANTECIPADO')
+              .sort((a, b) => a.number - b.number)[0];
+            if (firstDue && nextInst) {
+              const [fy, fm, fd] = firstDue.split('-').map(Number);
+              const due = new Date(fy, fm - 1 + (nextInst.number - 1), fd);
+              const days = Math.round((due - today) / dayMs);
+              if (days < 0) alerts.push(`🔴 Parcela ${nextInst.number} vencida há ${-days} dia(s) (${GeelyCalc.formatDateBR(due.toISOString().slice(0, 10))}).`);
+              else if (days <= 7) alerts.push(`🟠 Parcela ${nextInst.number} vence em ${days} dia(s) (${GeelyCalc.formatDateBR(due.toISOString().slice(0, 10))}).`);
+            }
+            // Manutenção próxima (km ou data no campo Próxima Revisão)
+            const kmAtual = Number(this.state.settings.kmAtual) || 0;
+            (this.state.maintenanceLogs || []).forEach(m => {
+              const nr = String(m.nextReview || '').trim();
+              if (!nr) return;
+              const dateMatch = nr.match(/(\d{2})\/(\d{2})\/(\d{4})/) || nr.match(/(\d{2})\/(\d{4})/);
+              if (dateMatch) {
+                const due = dateMatch.length === 4
+                  ? new Date(Number(dateMatch[3]), Number(dateMatch[2]) - 1, Number(dateMatch[1]))
+                  : new Date(Number(dateMatch[2]), Number(dateMatch[1]) - 1, 1);
+                const days = Math.round((due - today) / dayMs);
+                if (days <= 30) alerts.push(`🔧 ${esc(m.description || m.category)}: próxima revisão ${days < 0 ? 'vencida' : 'em ' + days + ' dia(s)'} (${esc(nr)}).`);
+                return;
+              }
+              const kmMatch = nr.replace(/\./g, '').match(/(\d{3,})/);
+              if (kmMatch && kmAtual > 0) {
+                const targetKm = Number(kmMatch[1]);
+                const left = targetKm - kmAtual;
+                if (left <= 500) alerts.push(`🔧 ${esc(m.description || m.category)}: próxima revisão ${left < 0 ? 'passou ' + GeelyCalc.formatNum(-left, 0) + ' km' : 'em ' + GeelyCalc.formatNum(left, 0) + ' km'} (meta ${GeelyCalc.formatNum(targetKm, 0)} km).`);
+              }
+            });
+            // Backup Excel/sincronização antigo
+            const hasEntries = (this.state.dailyLogs?.length || 0) + (this.state.trips?.length || 0) > 0;
+            if (hasEntries) {
+              let lastSync = null;
+              try { lastSync = JSON.parse(localStorage.getItem('geely_github_sync_cfg_v1') || '{}').lastSyncAt || null; } catch (e) {}
+              const lastSafe = [this.state.settings.lastExcelExportAt, this.state.settings.lastBackupAt, lastSync]
+                .filter(Boolean).map(v => Date.parse(v)).filter(v => !isNaN(v));
+              const newest = lastSafe.length ? Math.max(...lastSafe) : null;
+              if (!newest) alerts.push('💾 Você ainda não fez backup (Excel/JSON/sincronização). Exporte uma cópia para não perder os lançamentos.');
+              else if (Date.now() - newest > 14 * dayMs) alerts.push(`💾 Último backup há ${Math.floor((Date.now() - newest) / dayMs)} dias. Exporte o Excel ou sincronize.`);
+            }
+            box.innerHTML = alerts.slice(0, 5).map(a => `<div class="alert-banner warning" style="display:flex;"><span>${a}</span></div>`).join('');
+          }
 
           const bUnclosed = document.getElementById('bannerUnclosedDays');
           if (bUnclosed) bUnclosed.style.display = 'none';
@@ -5943,6 +6099,13 @@
           document.getElementById('dkNetRev').textContent = GeelyCalc.formatBRL(netRev);
           document.getElementById('dkOpExp').textContent = GeelyCalc.formatBRL(opExp);
           document.getElementById('dkEnergy').textContent = GeelyCalc.formatBRL(energyPeriod);
+          const daysWithHours = dailyInPeriod.filter(d => d.hoursWorked > 0);
+          const totalHours = GeelyCalc.round2(daysWithHours.reduce((a, d) => a + d.hoursWorked, 0));
+          const profitWithHours = GeelyCalc.round2(daysWithHours.reduce((a, d) => a + d.netProfit, 0));
+          document.getElementById('dkProfitHour').textContent = totalHours > 0 ? `${GeelyCalc.formatBRL(profitWithHours / totalHours)}/h` : '—';
+          document.getElementById('dkProfitHourSub').textContent = totalHours > 0
+            ? `${GeelyCalc.formatNum(totalHours, 1)} h em ${daysWithHours.length} dia(s) com horas informadas`
+            : 'Informe as horas no fechamento';
 
           const npEl = document.getElementById('dkNetProfit');
           npEl.textContent = GeelyCalc.formatBRL(netProfit);
@@ -6164,10 +6327,10 @@
 
         async deleteLocality(id) {
           if ((this.state.dailyLogs || []).some(d => d.localityId === id)) {
-            alert('Esta localidade já tem fechamentos lançados e não pode ser excluída.');
+            window.appAlert('Esta localidade já tem fechamentos lançados e não pode ser excluída.');
             return;
           }
-          if (!confirm('Excluir esta localidade?')) return;
+          if (!(await window.confirmDialog('Excluir esta localidade?'))) return;
           await GeelyStorage.del('localities', id);
           this.state = await GeelyStorage.loadAll();
           this.renderAll();
@@ -6398,7 +6561,7 @@
           if (!mEl.value) mEl.value = GeelyCalc.todayISO().slice(0, 7);
           const ym = mEl.value;
           document.getElementById('goalAmortDesired').value = s.amortizacaoDesejadaMes;
-          document.getElementById('goalManual').value = s.metaMensalManual || '';
+          document.getElementById('goalManual').value = s.metaMensalManual ? GeelyCalc.round2(s.metaMensalManual) : '';
           document.getElementById('goalBasis').value = s.goalBasis || 'lucro';
           document.getElementById('goalKmMode').value = s.kmRateioPadrao || 'full';
           document.getElementById('goalResManut').value = s.reservaAdicionalManutencao;
@@ -6480,7 +6643,23 @@
           }
           return (this.state.dailyLogs || [])
             .filter(d => matchDate(d.date) && (fLoc === 'all' || d.localityId === fLoc) && (fSrv === 'all' || fSrv === 'app'))
-            .map(d => GeelyCalc.computeDailyLog(d, this.state.localities));
+            .map(d => GeelyCalc.computeDailyLog(d, this.state.localities))
+            .filter(d => fApp === 'all' || (d.appLinesComputed || []).some(l => l.platformId === fApp))
+            .map(d => {
+              if (fApp === 'all') return d;
+              const lines = (d.appLinesComputed || []).filter(l => l.platformId === fApp);
+              const gross = GeelyCalc.round2(lines.reduce((a, l) => a + l.gross, 0));
+              const fees = GeelyCalc.round2(lines.reduce((a, l) => a + l.fee + l.other, 0));
+              const share = d.grossRevenue > 0 ? gross / d.grossRevenue : 0;
+              const exp = GeelyCalc.round2(d.operationalExpenses * share);
+              return { ...d,
+                totalRides: lines.reduce((a, l) => a + l.rides, 0),
+                grossRevenue: gross, appFees: fees,
+                netRevenue: GeelyCalc.round2(gross - fees),
+                operationalExpenses: exp,
+                netProfit: GeelyCalc.round2(gross - fees - exp),
+                kmDriven: GeelyCalc.round2(lines.reduce((a, l) => a + (l.kmAttributed || 0), 0)) };
+            });
         },
 
         renderRelatorios() {
@@ -6501,8 +6680,7 @@
           const tbody = document.getElementById('tbodyReports');
 
           if (recType === 'rides') {
-            const seen = {};
-            rows.forEach(r => { if (!seen[r.dayKey]) { seen[r.dayKey] = true; totalKm += r.dayKm; } });
+            rows.forEach(r => { totalKm += (r.kmAttributed || 0); });
             totalKm = GeelyCalc.round2(totalKm);
             totalGross = GeelyCalc.round2(rows.reduce((a, r) => a + r.gross, 0));
             totalFees = GeelyCalc.round2(rows.reduce((a, r) => a + r.fee + r.other, 0));
@@ -6590,7 +6768,7 @@
           document.getElementById('sidebarVehicleTitle').textContent = (s.vehicleName || 'GEELY EX2 MAX').toUpperCase();
           document.getElementById('cfgVehicleName').value = s.vehicleName;
           document.getElementById('cfgParcela').value = s.parcelaMensal;
-          document.getElementById('cfgTaxaJuros').value = s.taxaJurosMensal;
+          document.getElementById('cfgTaxaJuros').value = GeelyCalc.round2(s.taxaJurosMensal);
           document.getElementById('cfgPrazo').value = s.prazoTotalMeses;
           document.getElementById('cfgDataPrimeira').value = s.dataPrimeiraParcela;
           document.getElementById('cfgValorFinOverride').value = s.valorFinanciadoOverride !== null && s.valorFinanciadoOverride !== undefined ? s.valorFinanciadoOverride : '';
@@ -6639,7 +6817,7 @@
           const p = this.state.platforms.find(x => x.id === id);
           if (!p) return;
           if (field === 'name' && String(val).trim()) p.name = String(val).trim();
-          if (field === 'defaultFeePct') p.defaultFeePct = Math.max(0, Number(val) || 0);
+          if (field === 'defaultFeePct') p.defaultFeePct = GeelyCalc.round2(Math.max(0, Number(val) || 0));
           if (field === 'active') p.active = Boolean(val);
           await GeelyStorage.put('platforms', p);
           this.state = await GeelyStorage.loadAll();
@@ -6652,10 +6830,10 @@
           if (!p) return;
           const used = (this.state.dailyLogs || []).some(d => (d.appLines || []).some(l => l.platformId === id));
           if (used) {
-            alert('Esta plataforma possui lançamentos nos fechamentos diários e não pode ser apagada — apenas desativada.');
+            window.appAlert('Esta plataforma possui lançamentos nos fechamentos diários e não pode ser apagada — apenas desativada.');
             return;
           }
-          if (!confirm(`Excluir plataforma "${esc(p.name)}"?`)) return;
+          if (!(await window.confirmDialog(`Excluir plataforma "${esc(p.name)}"?`))) return;
           await GeelyStorage.del('platforms', id);
           this.state = await GeelyStorage.loadAll();
           this.renderAll();
@@ -6811,7 +6989,7 @@
           }
           const jsonText = base64ToUtf8(remote.content);
           const parsed = JSON.parse(jsonText);
-          if (!confirm('Atenção: baixar do GitHub substituirá os dados locais deste navegador pelos dados da nuvem. Continuar?')) {
+          if (!(await window.confirmDialog('Atenção: baixar do GitHub substituirá os dados locais deste navegador pelos dados da nuvem. Continuar?'))) {
             this.renderStatus();
             return;
           }
@@ -6860,17 +7038,17 @@
               this.renderStatus();
               if (global.GeelyApp) global.GeelyApp.toast('Configuração GitHub salva neste navegador!');
             } catch (err) {
-              alert(err.message);
+              window.appAlert(err.message);
             }
           });
           document.getElementById('btnGhPush')?.addEventListener('click', () => {
-            this.push().catch(err => { this.renderStatus(); alert(err.message); });
+            this.push().catch(err => { this.renderStatus(); window.appAlert(err.message); });
           });
           document.getElementById('btnGhPull')?.addEventListener('click', () => {
-            this.pull().catch(err => { this.renderStatus(); alert(err.message); });
+            this.pull().catch(err => { this.renderStatus(); window.appAlert(err.message); });
           });
-          document.getElementById('btnGhClearToken')?.addEventListener('click', () => {
-            if (!confirm('Remover o token salvo apenas deste navegador?')) return;
+          document.getElementById('btnGhClearToken')?.addEventListener('click', async () => {
+            if (!(await window.confirmDialog('Remover o token salvo apenas deste navegador?'))) return;
             this.saveConfig({ token: '' });
             this.renderStatus();
             if (global.GeelyApp) global.GeelyApp.toast('Token removido deste aparelho.');
