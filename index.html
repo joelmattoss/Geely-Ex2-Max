@@ -5949,7 +5949,21 @@
           rec.onstart = () => setStatus('🎤 Ouvindo... fale ex.: “Uber 18 corridas 320 reais, 99 12 corridas 210, rodei 180 km”');
           rec.onresult = (ev) => {
             const text = ev.results[0][0].transcript.toLowerCase().replace(/,/g, '.');
-            const nums = (str) => (str.match(/\d+(\.\d+)?/g) || []).map(Number);
+            const wordNums = { zero:0, um:1, uma:1, dois:2, duas:2, 'três':3, tres:3, quatro:4, cinco:5, seis:6, sete:7, oito:8, nove:9, dez:10, onze:11, doze:12, treze:13, quatorze:14, catorze:14, quinze:15, dezesseis:16, dezessete:17, dezoito:18, dezenove:19, vinte:20, trinta:30, quarenta:40, cinquenta:50, sessenta:60, setenta:70, oitenta:80, noventa:90, cem:100, cento:100, duzentos:200, trezentos:300, quatrocentos:400, quinhentos:500 };
+            const nums = (str) => {
+              const out = [];
+              const tokens = String(str).split(/[^a-zà-ÿ0-9.]+/).filter(Boolean);
+              let acc = null;
+              const flush = () => { if (acc !== null) { out.push(acc); acc = null; } };
+              tokens.forEach(t => {
+                if (/^\d+(\.\d+)?$/.test(t)) { flush(); out.push(Number(t)); }
+                else if (t in wordNums) { acc = (acc || 0) + wordNums[t]; }
+                else if (t === 'e' && acc !== null) { /* continua número composto */ }
+                else flush();
+              });
+              flush();
+              return out;
+            };
             const filled = [];
             const highlight = (el) => { if (!el) return; el.classList.add('voice-filled'); setTimeout(() => el.classList.remove('voice-filled'), 3500); };
             const fillApp = (pid, segment, label) => {
